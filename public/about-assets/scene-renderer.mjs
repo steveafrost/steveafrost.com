@@ -1,5 +1,5 @@
 import {WebGLRenderer,Container,Graphics,GraphicsContext} from '../river-assets/vendor/pixi-8.22.0-animals.mjs';
-import {scenePatch,crossingAt,riderPose,advanceLean,steamAt,steamCurve,steamParcelCount,pedalRadius,riderDimensions} from './scene-model.mjs?v=real-rider-1';
+import {scenePatch,crossingAt,riderPose,advanceLean,steamAt,steamCurve,steamParcelCount,pedalRadius,riderDimensions} from './scene-model.mjs?v=seated-rider-1';
 
 export async function createAboutScene(host, {Renderer = WebGLRenderer} = {}) {
   const renderer=new Renderer(); let stage=null,disposed=false;
@@ -77,13 +77,13 @@ export async function createAboutScene(host, {Renderer = WebGLRenderer} = {}) {
       const tubes=()=>c.moveTo(0,0).lineTo(12,-19).lineTo(22,0).lineTo(0,0)
         .moveTo(12,-19).lineTo(34,-19).lineTo(22,0)
         .moveTo(34,-19).lineTo(42,0)
-        .moveTo(12,-19).lineTo(12.5,-22.3);
+        .moveTo(12,-19).lineTo(12.5,-20.8);
       c.moveTo(0,-1.4).lineTo(22,-3.2).moveTo(0,1.4).lineTo(22,3.2).stroke({width:.55,color:0x3b594c,alpha:.8});
       tubes().stroke({width:2.2,color:0x173f3a,cap:'round',join:'round'});
       tubes().stroke({width:1.35,color:0x2d5d52,cap:'round',join:'round'});
       tubes().stroke({width:.42,color:0x739381,cap:'round',join:'round',alpha:.55});
-      c.moveTo(5.2,-21.5).quadraticCurveTo(6.8,-23.7,11.4,-23.5).quadraticCurveTo(16.2,-23.4,18.8,-22.1).quadraticCurveTo(18.6,-21.4,17.4,-21.2).quadraticCurveTo(12,-21.6,6.4,-20.9).quadraticCurveTo(5.3,-20.9,5.2,-21.5).closePath().fill(0x163b36);
-      c.moveTo(6.8,-22.7).quadraticCurveTo(9.4,-23.3,12.2,-23.2).stroke({width:.5,color:0x6e907d,cap:'round',alpha:.65});
+      c.moveTo(5.2,-20.2).quadraticCurveTo(6.8,-22.4,11.4,-22.2).quadraticCurveTo(16.2,-22.1,18.8,-20.8).quadraticCurveTo(18.6,-20.1,17.4,-19.9).quadraticCurveTo(12,-20.3,6.4,-19.6).quadraticCurveTo(5.3,-19.6,5.2,-20.2).closePath().fill(0x163b36);
+      c.moveTo(6.8,-21.4).quadraticCurveTo(9.4,-22,12.2,-21.9).stroke({width:.5,color:0x6e907d,cap:'round',alpha:.65});
       const bar=()=>c.moveTo(34,-19).lineTo(36,-22.2).quadraticCurveTo(37.8,-23.4,40,-22.5).quadraticCurveTo(42.2,-21.7,43,-20.2);
       bar().stroke({width:2,color:0x173f3a,cap:'round',join:'round'});
       bar().stroke({width:1.2,color:0x2d5d52,cap:'round',join:'round'});
@@ -99,6 +99,12 @@ export async function createAboutScene(host, {Renderer = WebGLRenderer} = {}) {
     const farForearm=limbProfile(0xd1a074,[[0,1.35],[.25,1.45],[.6,1.2],[1,.95]],{cap:.14,highlight:0xdeb48c,shadow:0xb1845c});
     const farHand=handShape({skin:0xd1a074,highlight:0xddb28a,shadow:0xb1845c});
 
+    const pelvis=shape(c=>{
+      c.moveTo(-4,1.6).bezierCurveTo(-4.4,.6,-4.1,-.9,-3,-1.8).bezierCurveTo(-1.6,-2.7,.4,-2.6,1.8,-1.8).bezierCurveTo(3.2,-1,3.9,.3,3.7,1.6).bezierCurveTo(3.4,2.6,2.2,3,.7,2.9).bezierCurveTo(-1.1,2.8,-2.9,2.5,-4,1.6).closePath().fill(0x274f4b);
+      c.moveTo(-3.4,.8).bezierCurveTo(-3.6,0,-3.1,-1,-2.1,-1.5).bezierCurveTo(-1,-2.1,.5,-2.1,1.5,-1.5).bezierCurveTo(.4,-1.6,-1.2,-1.5,-2.2,-.7).bezierCurveTo(-2.9,-.2,-3.2,.4,-3.4,.8).closePath().fill({color:0x3f7063,alpha:.75});
+      c.moveTo(-2.9,1.9).bezierCurveTo(-1.2,2.5,.8,2.5,2.4,2).bezierCurveTo(3,1.5,3.2,.9,3.1,.4).bezierCurveTo(2.2,1.2,.4,1.7,-1.4,1.7).bezierCurveTo(-2.1,1.7,-2.6,1.75,-2.9,1.9).closePath().fill({color:0x173936,alpha:.6});
+    });
+    pelvis.position.set(riderDimensions.hip.x,riderDimensions.hip.y);
     const torso=shape(c=>{
       c.moveTo(0,-2.2)
         .bezierCurveTo(0,-3.15,.06,-3.7,.18,-3.85)
@@ -160,7 +166,7 @@ export async function createAboutScene(host, {Renderer = WebGLRenderer} = {}) {
     });
     crank.x=22;
     const farShoe=shoeShape(),nearShoe=shoeShape();
-    bike.addChild(farUpper,farLower,farShoe,farUpperArm,farForearm,farHand,torso,upperArm,forearm,hand,neck,head,crank,nearUpper,nearLower,nearShoe);
+    bike.addChild(farUpper,farLower,farShoe,farUpperArm,farForearm,farHand,pelvis,torso,upperArm,forearm,hand,neck,head,crank,nearUpper,nearLower,nearShoe);
 
     const steam=new Container();steam.eventMode='none';stage.addChild(steam);
     const steamContext=new GraphicsContext();
