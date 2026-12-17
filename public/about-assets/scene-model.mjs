@@ -39,10 +39,10 @@ export function solveJoint(a, b, upper, lower, side = 1) {
   return {x:a.x+along*dx/d-side*height*dy/d,y:a.y+along*dy/d+side*height*dx/d};
 }
 export function crossingAt(time) {
-  const cycle=time % 28, progress=Math.max(0,Math.min(1,(cycle-3)/20));
+  const cycle=time % 23, progress=Math.max(0,Math.min(1,(cycle-3)/15));
   const pose=bikePose(198+progress*326);
   const distance=arcLength(198,pose.rear.contactX), frontDistance=arcLength(bikePose(198).front.contactX,pose.front.contactX);
-  return { ...pose, progress, visible:cycle>=3&&cycle<=23, alpha:Math.min(1,progress*12,(1-progress)*12), rearWheel:distance/wheelRadius, frontWheel:frontDistance/wheelRadius, crank:distance/(wheelRadius*driveRatio) };
+  return { ...pose, progress, visible:cycle>=3&&cycle<=18, alpha:Math.min(1,progress*12,(1-progress)*12), rearWheel:distance/wheelRadius, frontWheel:frontDistance/wheelRadius, crank:distance/(wheelRadius*driveRatio) };
 }
 export function riderPose(crank, lean = 0) {
   const hip={x:12,y:-23}, shoulder={x:25+lean+.45*Math.cos(crank),y:-40+.65*Math.sin(crank*2)}, hand={x:40,y:-22};
