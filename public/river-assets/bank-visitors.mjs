@@ -1,5 +1,5 @@
-import{animalPatch,forestEdge,woodlandRoutes,nextRoute,turnFacing}from'./animal-routes.mjs?v=woods-4';
-import{articulationAt}from'./animal-articulation.mjs?v=woods-4';
+import{animalPatch,forestEdge,woodlandRoutes,nextRoute,turnFacing}from'./animal-routes.mjs?v=woods-5';
+import{articulationAt}from'./animal-articulation.mjs?v=woods-5';
 export const species=['deer','fox','rabbit'];
 export const visitsBySpecies={deer:{approach:8,drink:7,depart:6.5,start:[510,500],end:[600,534],bend:[556,523],scale:.7,head:[18,-35,57,31]},fox:{approach:6.2,drink:5.5,depart:4.5,start:[518,506],end:[610,534],bend:[570,514],scale:.65,head:[18,-21,26,22]},rabbit:{approach:7.2,drink:5,depart:6,start:[520,515],end:[617,535],bend:[566,530],scale:.62,head:[12,-20,38,25]}};
 export const drinkMouth={deer:[37,10],fox:[34.4,14],rabbit:[18,9.5]};
@@ -34,9 +34,10 @@ function rabbitLegs(air){
  };
 }
 export function poseAt(seconds,animal='deer',route=woodlandRoutes[0]){
- const c=visitsBySpecies[animal],g=visitGaits[animal],turnDuration=animal==='rabbit'?.5:animal==='fox'?.62:.72;
+ const c=visitsBySpecies[animal],g=visitGaits[animal],turnDuration=animal==='rabbit'?.56:animal==='fox'?.68:.78;
  let head=0,walking=false,leaving=false,phase='approach',u=0,local=seconds,duration=c.approach;
- let facing=1,turnYaw=0,scaleX=null,hop=0,squash=1,gait=0,bob=0,headNod=0,headFlip=1,legs=null,progress=0;
+ let facing=1,turnYaw=0,scaleX=c.scale,hop=0,squash=1,gait=0,bob=0,headNod=0,headFlip=1,legs=null,progress=0;
+ let sideScaleX=null,sideAlpha=1,frontAlpha=0,frontShift=0;
  if(seconds<c.approach){walking=true;}
  else if(seconds<c.approach+c.drink){
   phase='drink';u=1;const d=seconds-c.approach,anticipation=animal==='deer'?.45:animal==='fox'?.3:.22,lower=animal==='deer'?1.55:animal==='fox'?1.1:.85,recovery=animal==='deer'?1.4:animal==='fox'?1.05:.8;
@@ -47,10 +48,17 @@ export function poseAt(seconds,animal='deer',route=woodlandRoutes[0]){
   local=seconds-c.approach-c.drink;
   if(local<turnDuration){
    phase='turn';u=1;
-   const k=Math.max(0,Math.min(1,local/turnDuration)),arc=ease(k),air=Math.sin(Math.PI*k);
-   turnYaw=Math.PI*arc;facing=Math.cos(turnYaw)>=0?1:-1;scaleX=c.scale*Math.cos(turnYaw);
-   const glance=Math.max(0,Math.min(1,(k-.18)/.12));
-   headFlip=k>=.5?1:1-2*ease(glance);headNod=10*Math.sin(Math.PI*glance);
+   const k=Math.max(0,Math.min(1,local/turnDuration)),arc=ease(k),air=Math.sin(Math.PI*k),frontIn=.38,frontOut=.62,sideWidth=.32;
+   if(k<frontIn){
+    facing=1;const u=k/frontIn;turnYaw=Math.PI/2*ease(u);sideAlpha=1;frontAlpha=0;sideScaleX=sideWidth+(1-sideWidth)*Math.cos(Math.PI/2*ease(u));
+   }else if(k<frontOut){
+    facing=k<.5?1:-1;turnYaw=Math.PI/2;sideAlpha=0;frontAlpha=1;sideScaleX=-facing;
+    frontShift=2.4*(1-2*ease((k-frontIn)/(frontOut-frontIn)));
+   }else{
+    facing=-1;const u=(k-frontOut)/(1-frontOut);turnYaw=Math.PI/2+Math.PI/2*ease(u);sideAlpha=1;frontAlpha=0;sideScaleX=-(sideWidth+(1-sideWidth)*ease(u));
+   }
+   const glance=Math.max(0,Math.min(1,(k-.16)/.12));
+   headFlip=k>=.5?1:1-2*ease(glance);headNod=frontAlpha>.5?0:10*Math.sin(Math.PI*glance)*(1-frontAlpha);
    head=-.04*air;
    hop=(animal==='rabbit'?2.1:animal==='fox'?.5:.35)*air;
    squash=animal==='rabbit'?1:1-.025*air;
@@ -98,8 +106,8 @@ export function poseAt(seconds,animal='deer',route=woodlandRoutes[0]){
   pitch=Math.max(-18,Math.min(18,raw*.78))*blend;
  }
  if(!legs)legs=legSet(g,0,0,0);
- if(scaleX===null)scaleX=facing*c.scale;
- return{x,y,head,walking,leaving,facing,phase,scale:c.scale,scaleX,hop,squash,gait,bob,headNod,headFlip,pitch,legs,yaw:turnYaw,opacity:1};
+ if(phase==='turn'){if(!sideScaleX)sideScaleX=facing;}else{sideScaleX=facing;sideAlpha=1;frontAlpha=0;frontShift=0;}
+ return{x,y,head,walking,leaving,facing,phase,scale:c.scale,scaleX,sideScaleX,sideAlpha,frontAlpha,frontShift,shadowWidth:frontAlpha>.5?.66:.55+.45*Math.abs(sideScaleX),hop,squash,gait,bob,headNod,headFlip,pitch,legs,yaw:turnYaw,opacity:1};
 }
 const sprigSpecs={
  'white-flowers':[{x:542,y:501,rx:15,ry:10,seed:1,dir:1,phase:.2},{x:537,y:491,rx:13,ry:9,seed:2,dir:-1,phase:1.7},{x:547,y:512,rx:13,ry:8,seed:3,dir:1,phase:3.1}],
@@ -151,7 +159,7 @@ export function initialize(){
  const templates={},abort=new AbortController();
  const visits=[];let bag=[],previous='',previousRoute='',end=0,active='',activeCover='',foregroundSource='',sprite=null,ready=false,pixi=null,loading=false,failed=false,disposed=false;
  function ensure(time){while(end<time+25){if(!bag.length)bag=shuffledBag(previous,random);const animal=bag.shift(),c=visitsBySpecies[animal],start=end+(end===0?2:2+random()*3);const route=nextRoute(previousRoute,random);previousRoute=route.id;visits.push({animal,route,start,end:start+c.approach+c.drink+c.depart});end=visits.at(-1).end;previous=animal;}while(visits.length>12&&visits[1].end<time-60)visits.shift();}
- async function preparePixi(){if(pixi||loading||failed||disposed||state.reduced||state.visible===false||document.hidden)return;const box=scene.querySelector('.lamp-repairs').getAttribute('viewBox').split(' ').map(Number);if(box[0]>=animalPatch.x+animalPatch.width||box[0]+box[2]<=animalPatch.x)return;loading=true;try{const module=await import('./pixi-animal-layer.mjs?v=woods-4');if(disposed)return;const candidate=await module.createAnimalLayer(scene,layer,templates,visitsBySpecies);if(disposed){candidate.destroy();return;}pixi=candidate;state.visitorRenderer='pixi-webgl';paint(state.time||0);}catch(error){failed=true;state.visitorRenderer='svg-fallback';state.visitorError=String(error.message);}finally{loading=false;}}
+ async function preparePixi(){if(pixi||loading||failed||disposed||state.reduced||state.visible===false||document.hidden)return;const box=scene.querySelector('.lamp-repairs').getAttribute('viewBox').split(' ').map(Number);if(box[0]>=animalPatch.x+animalPatch.width||box[0]+box[2]<=animalPatch.x)return;loading=true;try{const module=await import('./pixi-animal-layer.mjs?v=woods-5');if(disposed)return;const candidate=await module.createAnimalLayer(scene,layer,templates,visitsBySpecies);if(disposed){candidate.destroy();return;}pixi=candidate;state.visitorRenderer='pixi-webgl';paint(state.time||0);}catch(error){failed=true;state.visitorRenderer='svg-fallback';state.visitorError=String(error.message);}finally{loading=false;}}
  function updateEffects(time,pose,route){
   const drinking=pose.phase==='drink'?Math.max(0,Math.min(1,(pose.head-.45)/.45)):0;
   if(drinking<=.001){effects.rippleGroup.style.display='none';}else{
@@ -190,15 +198,17 @@ export function initialize(){
   const visitorState={animal:active,route:visit.route.id,phase:pose.phase,sourceFeet:[pose.x,pose.y],hop:pose.hop};
   if(pixi){try{pixi.draw(active,pose,layer.getAttribute('viewBox'),document.documentElement.dataset.theme==='night');if(sprite)sprite.style.display='none';state.visitor=visitorState;return;}catch(error){try{pixi.destroy();}catch{}pixi=null;failed=true;state.visitorRenderer='svg-fallback';state.visitorError=String(error.message);}}
   if(!sprite){sprite=layer.querySelector('#visitor-template-'+active).cloneNode(true);sprite.removeAttribute('id');layer.insertBefore(sprite,foreground);}
-  sprite.style.display='';sprite.setAttribute('transform',`translate(${pose.x} ${pose.y}) rotate(${pose.pitch||0}) scale(${pose.scaleX??pose.facing*pose.scale} ${pose.scale})`);
+  sprite.style.display='';sprite.setAttribute('transform',`translate(${pose.x} ${pose.y}) rotate(${pose.pitch||0}) scale(${pose.scale} ${pose.scale})`);
+  const side=sprite.querySelector('[data-side]');side.setAttribute('transform',`scale(${pose.sideScaleX??pose.facing} 1)`);side.setAttribute('opacity',String(pose.sideAlpha??1));
+  const turnPose=sprite.querySelector('[data-turn-pose]');turnPose.setAttribute('opacity',String(pose.frontAlpha??0));turnPose.setAttribute('transform',`translate(${pose.frontShift||0} ${-pose.hop-pose.bob})`);
   const rig=articulationAt(active,pose.head),body=sprite.querySelector('[data-body]');body.setAttribute('transform',`translate(0 ${-pose.hop-pose.bob+rig.crouch}) scale(1 ${pose.squash})`);
   const head=sprite.querySelector('[data-head]');head.setAttribute('transform',`translate(${rig.pivotX} ${rig.pivotY}) rotate(${rig.angle+(pose.headNod||0)}) scale(${pose.headFlip??1} 1) translate(${-rig.pivotX} ${-rig.pivotY})`);
   const neck=sprite.querySelector('[data-neck]');neck.setAttribute('d',`M${rig.pivotX-rig.socketRadius} ${rig.pivotY}a${rig.socketRadius} ${rig.socketRadius} 0 1 0 ${rig.socketRadius*2} 0a${rig.socketRadius} ${rig.socketRadius} 0 1 0 ${-rig.socketRadius*2} 0`);neck.setAttribute('opacity','1');
   for(const leg of sprite.querySelectorAll('[data-leg]')){const key=leg.dataset.leg,x=key.endsWith('front')?17:-18,state=pose.legs?.[key]||{angle:0,lift:0},sy=Math.max(.28,1-rig.crouch/rig.legLength-(state.lift||0));leg.setAttribute('transform',`translate(${x} -17) rotate(${state.angle||0}) scale(1 ${sy}) translate(${-x} 17)`);}
-  sprite.querySelector('ellipse').setAttribute('opacity',String(.18/(1+pose.hop*.08)));
+  const shadow=sprite.querySelector('ellipse');shadow.setAttribute('opacity',String(.18/(1+pose.hop*.08)));shadow.setAttribute('transform',`scale(${pose.shadowWidth??1} 1)`);
   state.visitor=visitorState;
  }
- fetch('/river-assets/bank-visitors.svg?v=woods-4',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Visitor artwork unavailable');return r.text();}).then(text=>{if(disposed)return;const doc=new DOMParser().parseFromString(text,'image/svg+xml');for(const name of species){const template=doc.getElementById(name);templates[name]=template.cloneNode(true);template.id='visitor-template-'+name;template.style.display='none';defs.append(template);}ready=true;paint(state.time||0);}).catch(()=>{if(!disposed){state.visitorFrame=null;layer.remove();}});
+ fetch('/river-assets/bank-visitors.svg?v=woods-5',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Visitor artwork unavailable');return r.text();}).then(text=>{if(disposed)return;const doc=new DOMParser().parseFromString(text,'image/svg+xml');for(const name of species){const template=doc.getElementById(name);templates[name]=template.cloneNode(true);template.id='visitor-template-'+name;template.style.display='none';defs.append(template);}ready=true;paint(state.time||0);}).catch(()=>{if(!disposed){state.visitorFrame=null;layer.remove();}});
  state.visitorFrame=paint;state.visitorRenderer='svg-loading';
  const cleanup=()=>{if(disposed)return;disposed=true;removeEventListener('pagehide',onPageHide);document.removeEventListener('astro:before-swap',cleanup);abort.abort();state.visitorFrame=null;pixi?.destroy();layer.remove();};
  const onPageHide=event=>{if(!event.persisted)cleanup();};addEventListener('pagehide',onPageHide);return cleanup;

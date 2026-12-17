@@ -46,7 +46,7 @@ test('visitor artwork carries painted shading, rig hooks and one shadow ellipse 
  }
  for(const name of species){
   const block=blocks[name];
-  assert.match(block,/data-body=""/);assert.match(block,/data-head=/);assert.match(block,/data-leg="back"/);assert.match(block,/data-leg="front"/);assert.match(block,/data-leg="far-back"/);assert.match(block,/data-leg="far-front"/);assert.match(block,/data-neck=""/);
+  assert.match(block,/data-side=""/);assert.match(block,/data-turn-pose=""/);assert.match(block,/data-body=""/);assert.match(block,/data-head=/);assert.match(block,/data-leg="back"/);assert.match(block,/data-leg="front"/);assert.match(block,/data-leg="far-back"/);assert.match(block,/data-leg="far-front"/);assert.match(block,/data-neck=""/);
   assert.equal((block.match(/data-leg=/g)||[]).length,4,`${name} needs four leg groups`);
   assert.equal((block.match(/<ellipse\b/g)||[]).length,1,`${name} needs exactly one shadow ellipse`);
   assert.ok((block.match(/stroke="#[0-9a-f]{6}"/gi)||[]).length>=4,`${name} needs painted outlines`);
@@ -85,28 +85,33 @@ test('each animal turns in place with a leading glance before walking away',()=>
   const c=visitsBySpecies[animal],route=woodlandRoutes[0],startTurn=c.approach+c.drink;
   assert.equal(poseAt(startTurn-.02,animal,route).phase,'drink');
   assert.equal(poseAt(startTurn+.03,animal,route).phase,'turn');
-  let yaw=0,glanced=false,departAt=-1,midWidth=false;
+  let yaw=0,glanced=false,departAt=-1,sawFront=false,minVisibleWidth=1;
   for(let t=startTurn;t<startTurn+c.depart;t+=.02){
    const p=poseAt(t,animal,route);
    if(p.phase==='turn'){
     close(p.x,route.end[0]);close(p.y,route.end[1]);
     assert.ok(p.yaw>=yaw-1e-6,'yaw only advances');yaw=p.yaw;
     assert.ok(p.headFlip>=-1&&p.headFlip<=1);if(p.headFlip<-.2)glanced=true;
-    if(Math.abs(p.scaleX)<c.scale*.35)midWidth=true;
+    close(p.sideAlpha+p.frontAlpha,1,1e-6);
+    assert.ok(p.sideAlpha===0||p.frontAlpha===0,`${animal} turn views must not double-expose`);
+    assert.ok(Math.abs(p.scaleX-c.scale)<1e-9,`${animal} turn must not collapse the root mirror`);
+    if(p.frontAlpha>.99)sawFront=true;
+    if(p.sideAlpha>.99)minVisibleWidth=Math.min(minVisibleWidth,Math.abs(p.sideScaleX));
    }else if(p.phase==='depart'&&departAt<0)departAt=t;
   }
   assert.ok(yaw>Math.PI*.98,`${animal} never completes turn (${yaw})`);
   assert.ok(glanced,`${animal} head should lead the turn`);
-  assert.ok(midWidth,`${animal} body should foreshorten through the turn`);
+  assert.ok(sawFront,`${animal} should show a front-facing turn pose`);
+  assert.ok(minVisibleWidth>=.319,`${animal} side view collapsed to ${minVisibleWidth}`);
   assert.ok(departAt>startTurn+.3,`${animal} turn too abrupt`);
   const leaving=poseAt(departAt+.25,animal,route);
-  assert.equal(leaving.phase,'depart');assert.equal(leaving.facing,-1);assert.ok(leaving.scaleX<0);assert.ok(leaving.pitch>5,`${animal} should angle uphill when leaving`);
+  assert.equal(leaving.phase,'depart');assert.equal(leaving.facing,-1);assert.ok(leaving.sideScaleX<0);assert.ok(leaving.pitch>5,`${animal} should angle uphill when leaving`);
  }
 });
 test('homepage cache keys cover the painted visitors and their effect artwork',()=>{
  const layout=readFileSync(new URL('src/layouts/MainLayout.astro',root),'utf8');
  const module=readFileSync(new URL('public/river-assets/bank-visitors.mjs',root),'utf8');
- assert.match(layout,/bank-visitors\.mjs\?v=woods-4/);
- assert.match(module,/bank-visitors\.svg\?v=woods-4/);
- assert.match(module,/pixi-animal-layer\.mjs\?v=woods-4/);
+ assert.match(layout,/bank-visitors\.mjs\?v=woods-5/);
+ assert.match(module,/bank-visitors\.svg\?v=woods-5/);
+ assert.match(module,/pixi-animal-layer\.mjs\?v=woods-5/);
 });
