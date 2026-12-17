@@ -1,5 +1,5 @@
 import {WebGLRenderer,Container,Graphics,GraphicsContext} from '../river-assets/vendor/pixi-8.22.0-animals.mjs';
-import {scenePatch,crossingAt,riderPose,advanceLean,steamAt,steamCurve,steamParcelCount,pedalRadius,riderDimensions,wheelbase,bottomBracket} from './scene-model.mjs?v=small-bike-1';
+import {scenePatch,crossingAt,riderPose,advanceLean,steamAt,steamCurve,steamParcelCount,pedalRadius,riderDimensions,wheelbase,bottomBracket} from './scene-model.mjs?v=drop-bars-1';
 
 export async function createAboutScene(host, {Renderer = WebGLRenderer} = {}) {
   const renderer=new Renderer(); let stage=null,disposed=false;
@@ -84,10 +84,11 @@ export async function createAboutScene(host, {Renderer = WebGLRenderer} = {}) {
       tubes().stroke({width:.42,color:0x739381,cap:'round',join:'round',alpha:.55});
       c.moveTo(2.4,-19.9).quadraticCurveTo(3.64,-22.1,7.23,-21.9).quadraticCurveTo(10.98,-21.8,13,-20.5).quadraticCurveTo(12.85,-19.8,11.91,-19.6).quadraticCurveTo(7.7,-20,3.13,-19.3).quadraticCurveTo(2.47,-19.3,2.4,-19.9).closePath().fill(0x163b36);
       c.moveTo(3.64,-21.1).quadraticCurveTo(5.67,-21.7,7.86,-21.6).stroke({width:.5,color:0x6e907d,cap:'round',alpha:.65});
-      const bar=()=>c.moveTo(26.8,-19).lineTo(28.4,-21.9).quadraticCurveTo(29.6,-23,31.5,-22.3).quadraticCurveTo(32.8,-21.8,33.2,-20.5);
+      const bar=()=>c.moveTo(26.8,-19).lineTo(27.9,-21.6).lineTo(28.6,-22).lineTo(30.8,-22.5).bezierCurveTo(32.6,-22.7,33.6,-21.7,33.6,-20.2).lineTo(33.6,-18.9).bezierCurveTo(33.6,-17.7,32.8,-17.1,31.6,-17.1).lineTo(30.6,-17.1);
       bar().stroke({width:2,color:0x173f3a,cap:'round',join:'round'});
       bar().stroke({width:1.2,color:0x2d5d52,cap:'round',join:'round'});
-      c.moveTo(29.1,-22.5).lineTo(31.3,-22.1).stroke({width:1.35,color:0x9a8a5f,cap:'round',alpha:.9});
+      c.moveTo(29.2,-22.2).lineTo(30.9,-22.5).stroke({width:1.35,color:0x9a8a5f,cap:'round',alpha:.9});
+      c.circle(30.6,-17.1,.55).fill(0x9a8a5f);
     });
     bike.addChild(frame);
 
