@@ -46,17 +46,67 @@ test('visitor artwork carries painted shading, rig hooks and one shadow ellipse 
  }
  for(const name of species){
   const block=blocks[name];
-  assert.match(block,/data-body=""/);assert.match(block,/data-head=/);assert.match(block,/data-leg="back"/);assert.match(block,/data-leg="front"/);assert.match(block,/data-neck=""/);
+  assert.match(block,/data-body=""/);assert.match(block,/data-head=/);assert.match(block,/data-leg="back"/);assert.match(block,/data-leg="front"/);assert.match(block,/data-leg="far-back"/);assert.match(block,/data-leg="far-front"/);assert.match(block,/data-neck=""/);
+  assert.equal((block.match(/data-leg=/g)||[]).length,4,`${name} needs four leg groups`);
   assert.equal((block.match(/<ellipse\b/g)||[]).length,1,`${name} needs exactly one shadow ellipse`);
   assert.ok((block.match(/stroke="#[0-9a-f]{6}"/gi)||[]).length>=4,`${name} needs painted outlines`);
   assert.match(block,/<circle[^>]+fill="#f7eedb"/i,`${name} eye glint missing`);
   assert.match(block,/fill="none" stroke="#[0-9a-f]{6}"/i);
  }
 });
+test('walking animals step with four phased legs, body bob and bank pitch before leveling to drink',()=>{
+ for(const animal of species){
+  const c=visitsBySpecies[animal],route=woodlandRoutes[0],samples=[];
+  for(let t=.4;t<c.approach-.8;t+=.15)samples.push(poseAt(t,animal,route));
+  for(const p of samples){
+   assert.equal(p.phase,'approach');assert.ok(Number.isFinite(p.pitch)&&Number.isFinite(p.scaleX));
+   for(const key of ['back','front','far-back','far-front']){assert.ok(p.legs[key],`${animal} missing ${key}`);assert.ok(Number.isFinite(p.legs[key].angle)&&p.legs[key].lift>=0);}
+  }
+  assert.ok(samples.some(p=>Math.abs(p.pitch)>8),`${animal} should follow the bank slope`);
+  const drink=poseAt(c.approach+2,animal,route);
+  assert.equal(drink.phase,'drink');assert.ok(Math.abs(drink.pitch)<.01,`${animal} should level at the water`);
+  if(animal!=='rabbit'){
+   const back=samples.map(p=>p.legs.back.angle),front=samples.map(p=>p.legs.front.angle),farBack=samples.map(p=>p.legs['far-back'].angle);
+   assert.ok(Math.max(...back.map(Math.abs))>7&&Math.max(...front.map(Math.abs))>7,`${animal} leg swing too small`);
+   assert.ok(samples.some(p=>p.legs.front.lift>.02||p.legs.back.lift>.02),`${animal} swing feet should lift`);
+   assert.ok(back.some((v,i)=>Math.abs(v-front[i])>4),`${animal} near legs should alternate`);
+   assert.ok(back.some((v,i)=>Math.abs(v-farBack[i])>4),`${animal} near and far legs need separate phases`);
+   assert.ok(samples.some(p=>p.bob>.15),`${animal} body should rise with the stride`);
+   if(animal==='fox')assert.ok(samples.some(p=>Math.abs(p.legs.front.angle-p.legs['far-back'].angle)<.1&&Math.abs(p.legs.back.angle-p.legs['far-front'].angle)<.1),'fox trots in diagonal pairs');
+  }else{
+   const hops=samples.map(p=>p.hop);
+   assert.ok(Math.max(...hops)>5,'rabbit should bound in full hops');
+   assert.ok(samples.some(p=>p.legs['far-back'].angle>4),'rabbit extends hind legs in flight');
+  }
+ }
+});
+test('each animal turns in place with a leading glance before walking away',()=>{
+ for(const animal of species){
+  const c=visitsBySpecies[animal],route=woodlandRoutes[0],startTurn=c.approach+c.drink;
+  assert.equal(poseAt(startTurn-.02,animal,route).phase,'drink');
+  assert.equal(poseAt(startTurn+.03,animal,route).phase,'turn');
+  let yaw=0,glanced=false,departAt=-1,midWidth=false;
+  for(let t=startTurn;t<startTurn+c.depart;t+=.02){
+   const p=poseAt(t,animal,route);
+   if(p.phase==='turn'){
+    close(p.x,route.end[0]);close(p.y,route.end[1]);
+    assert.ok(p.yaw>=yaw-1e-6,'yaw only advances');yaw=p.yaw;
+    assert.ok(p.headFlip>=-1&&p.headFlip<=1);if(p.headFlip<-.2)glanced=true;
+    if(Math.abs(p.scaleX)<c.scale*.35)midWidth=true;
+   }else if(p.phase==='depart'&&departAt<0)departAt=t;
+  }
+  assert.ok(yaw>Math.PI*.98,`${animal} never completes turn (${yaw})`);
+  assert.ok(glanced,`${animal} head should lead the turn`);
+  assert.ok(midWidth,`${animal} body should foreshorten through the turn`);
+  assert.ok(departAt>startTurn+.3,`${animal} turn too abrupt`);
+  const leaving=poseAt(departAt+.25,animal,route);
+  assert.equal(leaving.phase,'depart');assert.equal(leaving.facing,-1);assert.ok(leaving.scaleX<0);assert.ok(leaving.pitch>5,`${animal} should angle uphill when leaving`);
+ }
+});
 test('homepage cache keys cover the painted visitors and their effect artwork',()=>{
  const layout=readFileSync(new URL('src/layouts/MainLayout.astro',root),'utf8');
  const module=readFileSync(new URL('public/river-assets/bank-visitors.mjs',root),'utf8');
- assert.match(layout,/bank-visitors\.mjs\?v=woods-3/);
- assert.match(module,/bank-visitors\.svg\?v=woods-3/);
- assert.match(module,/pixi-animal-layer\.mjs\?v=woods-3/);
+ assert.match(layout,/bank-visitors\.mjs\?v=woods-4/);
+ assert.match(module,/bank-visitors\.svg\?v=woods-4/);
+ assert.match(module,/pixi-animal-layer\.mjs\?v=woods-4/);
 });

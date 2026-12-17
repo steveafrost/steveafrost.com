@@ -1,5 +1,5 @@
-import{animalPatch}from'./animal-routes.mjs?v=woods-3';
-import{articulationAt}from'./animal-articulation.mjs?v=woods-3';
+import{animalPatch}from'./animal-routes.mjs?v=woods-4';
+import{articulationAt}from'./animal-articulation.mjs?v=woods-4';
 import{WebGLRenderer,Container,Graphics,GraphicsContext}from'./vendor/pixi-8.22.0-animals.mjs';
 export async function createAnimalLayer(scene,overlay,templates,configs){
  const renderer=new WebGLRenderer();let stage=null,disposed=false;const contexts=new Set(),animals={},tinted=[],renderOptions={container:null,clear:true};
@@ -20,8 +20,9 @@ export async function createAnimalLayer(scene,overlay,templates,configs){
  function draw(name,p,box,night){if(disposed)return;if(box!==lastBox)crop=box.split(' ').map(Number);if(crop[0]>=animalPatch.x+animalPatch.width||crop[0]+crop[2]<=animalPatch.x){hide();return;}
  if(box!==lastBox){canvas.style.left=((animalPatch.x-crop[0])/crop[2]*100)+'%';canvas.style.top=((animalPatch.y-crop[1])/crop[3]*100)+'%';canvas.style.width=(animalPatch.width/crop[2]*100)+'%';canvas.style.height=(animalPatch.height/crop[3]*100)+'%';lastBox=box;}
  if(night!==lastTheme){for(const [object,tint] of tinted)object.tint=night?tint:0xffffff;lastTheme=night;}
- if(active!==name){if(active)animals[active].root.visible=false;active=name;animals[name].root.visible=true;}const a=animals[name],c=configs[name];a.root.position.set(p.x,p.y);a.root.scale.set(p.facing*p.scale,p.scale);const rig=articulationAt(name,p.head);a.body.position.y=-p.hop-p.bob+rig.crouch;a.body.scale.y=p.squash;a.head.pivot.set(rig.pivotX,rig.pivotY);a.head.position.set(rig.pivotX,rig.pivotY);a.head.rotation=rig.angle*Math.PI/180;a.neck.context=a.neckFrames[0];a.neck.alpha=1;
- a.front.pivot.set(17,-17);a.front.position.set(17,-17);a.front.rotation=p.gait*Math.PI/180;a.front.scale.y=1-rig.crouch/rig.legLength;a.back.pivot.set(-18,-17);a.back.position.set(-18,-17);a.back.rotation=-p.gait*Math.PI/180;a.back.scale.y=1-rig.crouch/rig.legLength;a.shadow.alpha=.18/(1+p.hop*.08);renderer.render(renderOptions);frames++;if(!on){canvas.style.visibility='visible';on=true;}
+ if(active!==name){if(active)animals[active].root.visible=false;active=name;animals[name].root.visible=true;}const a=animals[name],c=configs[name];a.root.position.set(p.x,p.y);a.root.rotation=(p.pitch||0)*Math.PI/180;a.root.scale.set(p.scaleX??p.facing*p.scale,p.scale);const rig=articulationAt(name,p.head);a.body.position.y=-p.hop-p.bob+rig.crouch;a.body.scale.y=p.squash;a.head.pivot.set(rig.pivotX,rig.pivotY);a.head.position.set(rig.pivotX,rig.pivotY);a.head.rotation=(rig.angle+(p.headNod||0))*Math.PI/180;a.head.scale.x=p.headFlip??1;a.neck.context=a.neckFrames[0];a.neck.alpha=1;
+ for(const key of ['front','back','far-front','far-back']){const node=a[key];if(!node)continue;const leg=p.legs?.[key]||{},x=key.endsWith('front')?17:-18;node.pivot.set(x,-17);node.position.set(x,-17);node.rotation=(leg.angle||0)*Math.PI/180;node.scale.y=Math.max(.28,1-rig.crouch/rig.legLength-(leg.lift||0));}
+ a.shadow.alpha=.18/(1+p.hop*.08);renderer.render(renderOptions);frames++;if(!on){canvas.style.visibility='visible';on=true;}
  }
  function destroy(){if(disposed)return;disposed=true;hide();canvas.remove();stage.destroy({children:true});for(const c of contexts)if(!c.destroyed)c.destroy();renderer.destroy({removeView:true,releaseGlobalResources:true});}
  return{draw,hide,destroy,get frames(){return frames;},backend:'pixi-webgl',pixels:animalPatch.width*animalPatch.height};
