@@ -1,5 +1,5 @@
-import{animalPatch}from'./animal-routes.mjs';
-import{articulationAt}from'./animal-articulation.mjs';
+import{animalPatch}from'./animal-routes.mjs?v=woods-3';
+import{articulationAt}from'./animal-articulation.mjs?v=woods-3';
 import{WebGLRenderer,Container,Graphics,GraphicsContext}from'./vendor/pixi-8.22.0-animals.mjs';
 export async function createAnimalLayer(scene,overlay,templates,configs){
  const renderer=new WebGLRenderer();let stage=null,disposed=false;const contexts=new Set(),animals={},tinted=[],renderOptions={container:null,clear:true};
@@ -9,7 +9,7 @@ export async function createAnimalLayer(scene,overlay,templates,configs){
  const serialize=new XMLSerializer();
  function convert(element,refs){let object;if(element.tagName.toLowerCase()==='g'){object=new Container();for(const child of element.children)object.addChild(convert(child,refs));}else{const shape=element.cloneNode(true);shape.removeAttribute('opacity');object=new Graphics().svg('<svg xmlns="http://www.w3.org/2000/svg">'+serialize.serializeToString(shape)+'</svg>');contexts.add(object.context);const hex=element.getAttribute('fill')==='none'?element.getAttribute('stroke'):element.getAttribute('fill');if(/^#[0-9a-f]{6}$/i.test(hex||'')){const rgb=parseInt(hex.slice(1),16),r=rgb>>16,g=(rgb>>8)&255,b=rgb&255,luma=.213*r+.715*g+.072*b;const ratio=v=>Math.round(Math.min(1,v?(.65*(.65*v+.35*luma)/v):0)*255);tinted.push([object,(ratio(r)<<16)|(ratio(g)<<8)|ratio(b)]);}}object.eventMode='none';object.alpha=Number(element.getAttribute('opacity')||1);if(element.hasAttribute('data-body'))refs.body=object;if(element.hasAttribute('data-head'))refs.head=object;if(element.hasAttribute('data-neck'))refs.neck=object;if(element.hasAttribute('data-leg'))refs[element.getAttribute('data-leg')]=object;if(element.tagName.toLowerCase()==='ellipse')refs.shadow=object;return object;}
  for(const name of Object.keys(templates)){
- const refs={},root=convert(templates[name],refs);stage.addChild(root);root.visible=false;const rig=articulationAt(name,0),color={deer:0xa97849,fox:0xb87540,rabbit:0xaaa28b}[name],neckFrames=[];
+ const refs={},root=convert(templates[name],refs);stage.addChild(root);root.visible=false;const rig=articulationAt(name,0),color={deer:0xb07f50,fox:0xc87940,rabbit:0xb8ae95}[name],neckFrames=[];
  // A fixed overlapping shoulder socket follows the body; head rotates about its center.
  const context=new GraphicsContext().circle(rig.pivotX,rig.pivotY,rig.socketRadius).fill(color);contexts.add(context);neckFrames.push(context);
 

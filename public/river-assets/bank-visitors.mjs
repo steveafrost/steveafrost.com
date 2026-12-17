@@ -1,7 +1,8 @@
-import{animalPatch,forestEdge,woodlandRoutes,nextRoute,turnFacing}from'./animal-routes.mjs';
-import{articulationAt}from'./animal-articulation.mjs';
+import{animalPatch,forestEdge,woodlandRoutes,nextRoute,turnFacing}from'./animal-routes.mjs?v=woods-3';
+import{articulationAt}from'./animal-articulation.mjs?v=woods-3';
 export const species=['deer','fox','rabbit'];
 export const visitsBySpecies={deer:{approach:8,drink:7,depart:6.5,start:[510,500],end:[600,534],bend:[556,523],scale:.7,head:[18,-35,57,31]},fox:{approach:6.2,drink:5.5,depart:4.5,start:[518,506],end:[610,534],bend:[570,514],scale:.65,head:[18,-21,26,22]},rabbit:{approach:7.2,drink:5,depart:6,start:[520,515],end:[617,535],bend:[566,530],scale:.62,head:[12,-20,38,25]}};
+export const drinkMouth={deer:[37,10],fox:[34.4,14],rabbit:[18,9.5]};
 export function shuffledBag(previous,random=Math.random){const bag=[...species];for(let i=bag.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}if(bag[0]===previous)[bag[0],bag[1]]=[bag[1],bag[0]];return bag;}
 const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 export function poseAt(seconds,animal='deer',route=woodlandRoutes[0]){
@@ -18,23 +19,107 @@ export function poseAt(seconds,animal='deer',route=woodlandRoutes[0]){
  const v=1-u,x=v*v*route.start[0]+2*v*u*route.bend[0]+u*u*route.end[0],y=v*v*route.start[1]+2*v*u*route.bend[1]+u*u*route.end[1];
  return{x,y,head,walking,leaving,facing:leaving?turnFacing(local):1,phase,scale:c.scale,hop,squash,gait,bob,opacity:1};
 }
+const sprigSpecs={
+ 'white-flowers':[{x:542,y:501,rx:15,ry:10,seed:1,dir:1,phase:.2},{x:537,y:491,rx:13,ry:9,seed:2,dir:-1,phase:1.7},{x:547,y:512,rx:13,ry:8,seed:3,dir:1,phase:3.1}],
+ 'golden-thicket':[{x:664,y:499,rx:16,ry:10,seed:4,dir:1,phase:.7},{x:657,y:489,rx:13,ry:9,seed:5,dir:-1,phase:2.4},{x:668,y:511,rx:14,ry:8,seed:6,dir:1,phase:4}],
+ 'bridge-side-woods':[{x:747,y:502,rx:16,ry:10,seed:7,dir:1,phase:.4},{x:741,y:492,rx:13,ry:9,seed:8,dir:-1,phase:2.9},{x:750,y:511,rx:14,ry:8,seed:9,dir:1,phase:4.4}]
+};
+const NS='http://www.w3.org/2000/svg';
+const svgEl=(tag,attrs={})=>{const node=document.createElementNS(NS,tag);for(const [key,value]of Object.entries(attrs))node.setAttribute(key,value);return node;};
+function leafPath(cx,cy,angle,len,width){
+ const c=Math.cos(angle),s=Math.sin(angle),pt=(x,y)=>`${(cx+x*c-y*s).toFixed(1)} ${(cy+x*s+y*c).toFixed(1)}`;
+ return `M${pt(-len*.48,0)}Q${pt(-len*.12,-width)} ${pt(len*.48,0)}Q${pt(-len*.12,width)} ${pt(-len*.48,0)}Z`;
+}
+function leafShape(spec){
+ const leaves=[],count=4;
+ for(let i=0;i<count;i++){const angle=(i/count)*Math.PI*2+spec.seed*1.37,offset=.38+.1*((i+spec.seed)%3),cx=spec.x+Math.cos(angle)*spec.rx*offset,cy=spec.y+Math.sin(angle)*spec.ry*offset;leaves.push(leafPath(cx,cy,angle+Math.sin(i*2+spec.seed)*.45,spec.rx*(.78+.16*Math.cos(i*1.7+spec.seed)),spec.ry*(.58+.12*Math.sin(i*2.2+spec.seed))));}
+ return leaves;
+}
+function createEffects(layer,defs,initialSource){
+ const host=layer.appendChild(svgEl('svg',{x:0,y:0,width:2172,height:724,overflow:'visible','aria-hidden':'true',style:'pointer-events:none'}));
+ const rippleGroup=host.appendChild(svgEl('g',{'data-ripples':'true',style:'display:none'}));
+ const rippleEls=[0,1,2].map(i=>{const el=rippleGroup.appendChild(svgEl('ellipse',{fill:'none',stroke:i===1?'#8ed0cb':'#eef8ea','stroke-width':i===0?1.1:i===1?.8:.9}));return el;});
+ const sprigHost=host.appendChild(svgEl('g',{'data-sprigs':'true'}));
+ const sprigGroups={},sprigs=[],sprigImages=[];
+ for(const route of woodlandRoutes){
+  const group=sprigHost.appendChild(svgEl('g',{'data-sprig-route':route.id,style:'display:none'}));
+  sprigGroups[route.id]=group;
+  for(const [index,spec] of sprigSpecs[route.id].entries()){
+   const clipId=`visitor-sprig-${route.id}-${index}`,clip=svgEl('clipPath',{id:clipId,clipPathUnits:'userSpaceOnUse'});
+   for(const d of leafShape(spec))clip.append(svgEl('path',{d}));
+   defs.append(clip);
+   const node=group.appendChild(svgEl('g',{'data-sprig':index}));
+   const image=svgEl('image',{href:initialSource,width:2172,height:724,'clip-path':`url(#${clipId})`});
+   node.append(image);
+   sprigImages.push(image);
+   sprigs.push({node,...spec,route:route.id});
+  }
+ }
+ return{host,rippleGroup,rippleEls,sprigGroups,sprigs,sprigImages};
+}
 export function initialize(){
  const scene=document.querySelector('.landscape'),state=window.riverMotion;
  if(scene&&state&&!state.visitorFrame){
- const NS='http://www.w3.org/2000/svg',layer=document.createElementNS(NS,'svg');layer.classList.add('bank-visitor-layer');layer.setAttribute('aria-hidden','true');layer.setAttribute('preserveAspectRatio','none');scene.append(layer);
- const defs=layer.appendChild(document.createElementNS(NS,'defs')),clip=defs.appendChild(document.createElementNS(NS,'clipPath'));clip.id='visitor-forest-edge';clip.setAttribute('clipPathUnits','userSpaceOnUse');const boundary=clip.appendChild(document.createElementNS(NS,'path'));boundary.setAttribute('d',forestEdge);
- const foreground=layer.appendChild(document.createElementNS(NS,'image'));foreground.setAttribute('width','2172');foreground.setAttribute('height','724');foreground.setAttribute('clip-path','url(#visitor-forest-edge)');foreground.dataset.foreground='true';
+ const layer=svgEl('svg');layer.classList.add('bank-visitor-layer');layer.setAttribute('aria-hidden','true');layer.setAttribute('preserveAspectRatio','none');scene.append(layer);
+ const defs=layer.appendChild(svgEl('defs')),clip=defs.appendChild(svgEl('clipPath',{id:'visitor-forest-edge',clipPathUnits:'userSpaceOnUse'}));const boundary=clip.appendChild(svgEl('path',{d:forestEdge}));
+ const foreground=layer.appendChild(svgEl('image',{width:2172,height:724,'clip-path':'url(#visitor-forest-edge)'}));foreground.dataset.foreground='true';
+ const initialSource=scene.querySelector('.river-picture').src||'';
+ const effects=createEffects(layer,defs,initialSource);
  const params=new URLSearchParams(location.search);let seed=Number(params.get('visitor-seed'))||crypto.getRandomValues(new Uint32Array(1))[0];const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const templates={},abort=new AbortController();
  const visits=[];let bag=[],previous='',previousRoute='',end=0,active='',activeCover='',foregroundSource='',sprite=null,ready=false,pixi=null,loading=false,failed=false,disposed=false;
  function ensure(time){while(end<time+25){if(!bag.length)bag=shuffledBag(previous,random);const animal=bag.shift(),c=visitsBySpecies[animal],start=end+(end===0?2:2+random()*3);const route=nextRoute(previousRoute,random);previousRoute=route.id;visits.push({animal,route,start,end:start+c.approach+c.drink+c.depart});end=visits.at(-1).end;previous=animal;}while(visits.length>12&&visits[1].end<time-60)visits.shift();}
- const templates={},abort=new AbortController();
- async function preparePixi(){if(pixi||loading||failed||disposed||state.reduced||state.visible===false||document.hidden)return;const box=scene.querySelector('.lamp-repairs').getAttribute('viewBox').split(' ').map(Number);if(box[0]>=animalPatch.x+animalPatch.width||box[0]+box[2]<=animalPatch.x)return;loading=true;try{const module=await import('./pixi-animal-layer.mjs');if(disposed)return;const candidate=await module.createAnimalLayer(scene,layer,templates,visitsBySpecies);if(disposed){candidate.destroy();return;}pixi=candidate;state.visitorRenderer='pixi-webgl';paint(state.time||0);}catch(error){failed=true;state.visitorRenderer='svg-fallback';state.visitorError=String(error.message);}finally{loading=false;}}
- function paint(time){if(disposed)return;if(!ready||state.reduced){layer.style.visibility='hidden';pixi?.hide();return;}preparePixi();layer.setAttribute('viewBox',scene.querySelector('.lamp-repairs').getAttribute('viewBox'));const imageSource=scene.querySelector('.river-picture').src;if(imageSource!==foregroundSource){foreground.setAttribute('href',imageSource);foregroundSource=imageSource;}ensure(time);let visit=visits.find(v=>time>=v.start&&time<v.end);const forced=params.get('visitor');if(species.includes(forced)){const phase=params.get('visitor-phase'),c=visitsBySpecies[forced],at=phase==='entry'?0:phase==='approach'?c.approach*.6:phase==='depart'?c.approach+c.drink+c.depart*.5:c.approach+2;visit={animal:forced,route:woodlandRoutes[Math.max(0,Math.min(2,Number(params.get('visitor-route'))||0))],start:time-at,end:time+30};}if(!visit){layer.style.visibility='hidden';pixi?.hide();state.visitor={phase:'gap'};return;}if(activeCover!==visit.route.id){boundary.setAttribute('d',visit.route.cover);activeCover=visit.route.id;}layer.style.visibility='visible';if(active!==visit.animal){active=visit.animal;if(sprite)sprite.remove();sprite=null;}const elapsed=time-visit.start,pose=poseAt(elapsed,active,visit.route),c=visitsBySpecies[active];if(pixi){try{pixi.draw(active,pose,layer.getAttribute('viewBox'),document.documentElement.dataset.theme==='night');if(sprite)sprite.style.display='none';state.visitor={animal:active,route:visit.route.id,phase:pose.phase,sourceFeet:[pose.x,pose.y],hop:pose.hop};return;}catch(error){try{pixi.destroy();}catch{}pixi=null;failed=true;state.visitorRenderer='svg-fallback';state.visitorError=String(error.message);}}if(!sprite){sprite=layer.querySelector('#visitor-template-'+active).cloneNode(true);sprite.removeAttribute('id');layer.insertBefore(sprite,foreground);}sprite.style.display='';sprite.setAttribute('transform',`translate(${pose.x} ${pose.y}) scale(${pose.facing*pose.scale} ${pose.scale})`);const rig=articulationAt(active,pose.head),body=sprite.querySelector('[data-body]');body.setAttribute('transform',`translate(0 ${-pose.hop-pose.bob+rig.crouch}) scale(1 ${pose.squash})`);const head=sprite.querySelector('[data-head]');head.setAttribute('transform',`rotate(${rig.angle} ${rig.pivotX} ${rig.pivotY})`);const neck=sprite.querySelector('[data-neck]');neck.setAttribute('d',`M${rig.pivotX-rig.socketRadius} ${rig.pivotY}a${rig.socketRadius} ${rig.socketRadius} 0 1 0 ${rig.socketRadius*2} 0a${rig.socketRadius} ${rig.socketRadius} 0 1 0 ${-rig.socketRadius*2} 0`);neck.setAttribute('opacity','1');for(const leg of sprite.querySelectorAll('[data-leg]')){const x=leg.dataset.leg==='front'?17:-18;leg.setAttribute('transform',`translate(${x} ${-17}) rotate(${leg.dataset.leg==='front'?pose.gait:-pose.gait}) scale(1 ${1-rig.crouch/rig.legLength}) translate(${-x} 17)`);}sprite.querySelector('ellipse').setAttribute('opacity',String(.18/(1+pose.hop*.08)));state.visitor={animal:active,route:visit.route.id,phase:pose.phase,sourceFeet:[pose.x,pose.y],hop:pose.hop};}
- fetch('/river-assets/bank-visitors.svg?v=woods-2',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Visitor artwork unavailable');return r.text();}).then(text=>{if(disposed)return;const doc=new DOMParser().parseFromString(text,'image/svg+xml');for(const name of species){const template=doc.getElementById(name);templates[name]=template.cloneNode(true);template.id='visitor-template-'+name;template.style.display='none';defs.append(template);}ready=true;paint(state.time||0);}).catch(()=>{if(!disposed){state.visitorFrame=null;layer.remove();}});
+ async function preparePixi(){if(pixi||loading||failed||disposed||state.reduced||state.visible===false||document.hidden)return;const box=scene.querySelector('.lamp-repairs').getAttribute('viewBox').split(' ').map(Number);if(box[0]>=animalPatch.x+animalPatch.width||box[0]+box[2]<=animalPatch.x)return;loading=true;try{const module=await import('./pixi-animal-layer.mjs?v=woods-3');if(disposed)return;const candidate=await module.createAnimalLayer(scene,layer,templates,visitsBySpecies);if(disposed){candidate.destroy();return;}pixi=candidate;state.visitorRenderer='pixi-webgl';paint(state.time||0);}catch(error){failed=true;state.visitorRenderer='svg-fallback';state.visitorError=String(error.message);}finally{loading=false;}}
+ function updateEffects(time,pose,route){
+  const drinking=pose.phase==='drink'?Math.max(0,Math.min(1,(pose.head-.45)/.45)):0;
+  if(drinking<=.001){effects.rippleGroup.style.display='none';}else{
+   effects.rippleGroup.style.display='';
+   const mouth=drinkMouth[active],cx=pose.x+pose.facing*pose.scale*mouth[0],cy=pose.y+pose.scale*mouth[1],size=pose.scale/.65;
+   for(const [index,el] of effects.rippleEls.entries()){
+    const ring=(time*.85+index/3)%1,rx=(3.2+ring*12.5)*size,opacity=drinking*(1-ring)*(index===0?.72:.5)*Math.min(1,ring*6+.2);
+    el.setAttribute('cx',cx.toFixed(2));el.setAttribute('cy',cy.toFixed(2));el.setAttribute('rx',rx.toFixed(2));el.setAttribute('ry',(rx*.3).toFixed(2));el.setAttribute('opacity',opacity.toFixed(3));
+   }
+  }
+  for(const [routeId,group] of Object.entries(effects.sprigGroups))group.style.display=routeId===route.id?'':'none';
+  const animalX=pose.x,animalY=pose.y-18*pose.scale;
+  for(const sprig of effects.sprigs){
+   if(sprig.route!==route.id)continue;
+   const dx=sprig.x-animalX,dy=sprig.y-animalY,dist=Math.hypot(dx,dy),reach=38,influence=Math.max(0,1-dist/reach),smooth=influence*influence*(3-2*influence);
+   if(smooth<=.001){sprig.node.removeAttribute('transform');continue;}
+   const nx=dx/(dist||1),ny=dy/(dist||1),push=smooth*(2.6+.6*Math.sin(time*8+sprig.phase)),angle=sprig.dir*smooth*11+Math.sin(time*7.5+sprig.phase)*smooth*3.2+Math.sin(time*1.1+sprig.phase)*smooth*.4;
+   sprig.node.setAttribute('transform',`translate(${(nx*push).toFixed(2)} ${(ny*push).toFixed(2)}) rotate(${angle.toFixed(2)} ${sprig.x} ${sprig.y})`);
+  }
+ }
+ function paint(time){
+  if(disposed)return;
+  if(!ready||state.reduced){layer.style.visibility='hidden';pixi?.hide();return;}
+  preparePixi();layer.setAttribute('viewBox',scene.querySelector('.lamp-repairs').getAttribute('viewBox'));
+  const imageSource=scene.querySelector('.river-picture').src;
+  if(imageSource!==foregroundSource){foreground.setAttribute('href',imageSource);for(const image of effects.sprigImages)image.setAttribute('href',imageSource);foregroundSource=imageSource;}
+  ensure(time);let visit=visits.find(v=>time>=v.start&&time<v.end);
+  const forced=params.get('visitor');
+  if(species.includes(forced)){const phase=params.get('visitor-phase'),c=visitsBySpecies[forced],at=phase==='entry'?0:phase==='approach'?c.approach*.6:phase==='depart'?c.approach+c.drink+c.depart*.5:c.approach+2;visit={animal:forced,route:woodlandRoutes[Math.max(0,Math.min(2,Number(params.get('visitor-route'))||0))],start:time-at,end:time+30};}
+  if(!visit){layer.style.visibility='hidden';pixi?.hide();effects.rippleGroup.style.display='none';for(const group of Object.values(effects.sprigGroups))group.style.display='none';state.visitor={phase:'gap'};return;}
+  if(activeCover!==visit.route.id){boundary.setAttribute('d',visit.route.cover);activeCover=visit.route.id;}
+  layer.style.visibility='visible';
+  if(active!==visit.animal){active=visit.animal;if(sprite)sprite.remove();sprite=null;}
+  const elapsed=time-visit.start,pose=poseAt(elapsed,active,visit.route);
+  updateEffects(time,pose,visit.route);
+  const visitorState={animal:active,route:visit.route.id,phase:pose.phase,sourceFeet:[pose.x,pose.y],hop:pose.hop};
+  if(pixi){try{pixi.draw(active,pose,layer.getAttribute('viewBox'),document.documentElement.dataset.theme==='night');if(sprite)sprite.style.display='none';state.visitor=visitorState;return;}catch(error){try{pixi.destroy();}catch{}pixi=null;failed=true;state.visitorRenderer='svg-fallback';state.visitorError=String(error.message);}}
+  if(!sprite){sprite=layer.querySelector('#visitor-template-'+active).cloneNode(true);sprite.removeAttribute('id');layer.insertBefore(sprite,foreground);}
+  sprite.style.display='';sprite.setAttribute('transform',`translate(${pose.x} ${pose.y}) scale(${pose.facing*pose.scale} ${pose.scale})`);
+  const rig=articulationAt(active,pose.head),body=sprite.querySelector('[data-body]');body.setAttribute('transform',`translate(0 ${-pose.hop-pose.bob+rig.crouch}) scale(1 ${pose.squash})`);
+  const head=sprite.querySelector('[data-head]');head.setAttribute('transform',`rotate(${rig.angle} ${rig.pivotX} ${rig.pivotY})`);
+  const neck=sprite.querySelector('[data-neck]');neck.setAttribute('d',`M${rig.pivotX-rig.socketRadius} ${rig.pivotY}a${rig.socketRadius} ${rig.socketRadius} 0 1 0 ${rig.socketRadius*2} 0a${rig.socketRadius} ${rig.socketRadius} 0 1 0 ${-rig.socketRadius*2} 0`);neck.setAttribute('opacity','1');
+  for(const leg of sprite.querySelectorAll('[data-leg]')){const x=leg.dataset.leg==='front'?17:-18;leg.setAttribute('transform',`translate(${x} ${-17}) rotate(${leg.dataset.leg==='front'?pose.gait:-pose.gait}) scale(1 ${1-rig.crouch/rig.legLength}) translate(${-x} 17)`);}
+  sprite.querySelector('ellipse').setAttribute('opacity',String(.18/(1+pose.hop*.08)));
+  state.visitor=visitorState;
+ }
+ fetch('/river-assets/bank-visitors.svg?v=woods-3',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Visitor artwork unavailable');return r.text();}).then(text=>{if(disposed)return;const doc=new DOMParser().parseFromString(text,'image/svg+xml');for(const name of species){const template=doc.getElementById(name);templates[name]=template.cloneNode(true);template.id='visitor-template-'+name;template.style.display='none';defs.append(template);}ready=true;paint(state.time||0);}).catch(()=>{if(!disposed){state.visitorFrame=null;layer.remove();}});
  state.visitorFrame=paint;state.visitorRenderer='svg-loading';
  const cleanup=()=>{if(disposed)return;disposed=true;removeEventListener('pagehide',onPageHide);document.removeEventListener('astro:before-swap',cleanup);abort.abort();state.visitorFrame=null;pixi?.destroy();layer.remove();};
  const onPageHide=event=>{if(!event.persisted)cleanup();};addEventListener('pagehide',onPageHide);return cleanup;
  }
 }
-
 if(typeof document!=='undefined'){if(globalThis.riverLifecycle)globalThis.riverLifecycle.register('visitorFrame',initialize);else initialize();}
