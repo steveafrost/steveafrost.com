@@ -2,7 +2,7 @@
 export const scenePatch = { x: 170, y: 350, width: 670, height: 320 };
 // Tire outer radius includes the centered stroke. The calibrated cubic follows
 // the visible road all the way across, including its almost level right exit.
-export const wheelRadius = 10.85, wheelbase = 42, pedalRadius = 7.2, driveRatio = .38;
+export const wheelRadius = 10.85, wheelbase = 33, pedalRadius = 7.2, driveRatio = .38, bottomBracket = {x: 14, y: 0};
 export function deck(x) { const u=x-420; return 632.35 + .0002*u*u - .0000006*u*u*u; }
 export function deckSlope(x) { const u=x-420; return .0004*u - .0000018*u*u; }
 export const bridgeSpan = {start:190,end:580};
@@ -46,11 +46,11 @@ export function crossingAt(time) {
 }
 // Rider proportions sized to the 68 cm wheels: compact torso, head and limbs.
 // Hip stays over the saddle; hands meet the existing grip line.
-export const riderDimensions={hip:{x:13.2,y:-22},torso:{x:10.8,y:-11.7},hand:{x:39.4,y:-22.4},farHand:{x:38.95,y:-22.05},head:{x:2.7,y:-4.6},thigh:16.8,shin:16.7,upperArm:11,forearm:10.7};
+export const riderDimensions={hip:{x:9.2,y:-21.6},torso:{x:9,y:-12.3},hand:{x:30,y:-22.4},farHand:{x:29.55,y:-22.05},head:{x:2.5,y:-4.5},thigh:15.5,shin:15.3,upperArm:9.5,forearm:9.1};
 export function riderPose(crank, lean = 0) {
   const g=riderDimensions,hip={x:g.hip.x,y:g.hip.y};
   const shoulder={x:hip.x+g.torso.x+lean+.35*Math.cos(crank),y:hip.y+g.torso.y+.45*Math.sin(crank*2)}, hand={x:g.hand.x,y:g.hand.y}, farHand={x:g.farHand.x,y:g.farHand.y};
-  const nearFoot={x:22+pedalRadius*Math.cos(crank),y:pedalRadius*Math.sin(crank)}, farFoot={x:22-pedalRadius*Math.cos(crank),y:-pedalRadius*Math.sin(crank)};
+  const nearFoot={x:bottomBracket.x+pedalRadius*Math.cos(crank),y:bottomBracket.y+pedalRadius*Math.sin(crank)}, farFoot={x:bottomBracket.x-pedalRadius*Math.cos(crank),y:bottomBracket.y-pedalRadius*Math.sin(crank)};
   return {hip,shoulder,hand,farHand,nearFoot,farFoot,nearKnee:solveJoint(hip,nearFoot,g.thigh,g.shin,-1),farKnee:solveJoint(hip,farFoot,g.thigh,g.shin,-1),elbow:solveJoint(shoulder,hand,g.upperArm,g.forearm,1),farElbow:solveJoint(shoulder,farHand,g.upperArm,g.forearm,1)};
 }
 // Critically damped lean follows changing grade without moving the saddle or

@@ -1,5 +1,5 @@
 import {WebGLRenderer,Container,Graphics,GraphicsContext} from '../river-assets/vendor/pixi-8.22.0-animals.mjs';
-import {scenePatch,crossingAt,riderPose,advanceLean,steamAt,steamCurve,steamParcelCount,pedalRadius,riderDimensions} from './scene-model.mjs?v=seated-rider-1';
+import {scenePatch,crossingAt,riderPose,advanceLean,steamAt,steamCurve,steamParcelCount,pedalRadius,riderDimensions,wheelbase,bottomBracket} from './scene-model.mjs?v=small-bike-1';
 
 export async function createAboutScene(host, {Renderer = WebGLRenderer} = {}) {
   const renderer=new Renderer(); let stage=null,disposed=false;
@@ -70,30 +70,30 @@ export async function createAboutScene(host, {Renderer = WebGLRenderer} = {}) {
       .circle(0,0,8.4).stroke({width:.65,color:0x9eaa94,alpha:.9});
     for(let i=0;i<8;i++){const a=i*Math.PI/4;wheelContext.moveTo(0,0).lineTo(Math.cos(a)*8.35,Math.sin(a)*8.35).stroke({width:.55,color:0x5f7769});}
     wheelContext.circle(0,0,1.55).fill(0x1d433d).circle(0,0,.6).fill(0xd9bd80).circle(7.5,0,.8).fill(0xd9bd80);
-    const rear=graphic(wheelContext),front=graphic(wheelContext);front.x=42;bike.addChild(rear,front);
+    const rear=graphic(wheelContext),front=graphic(wheelContext);front.x=wheelbase;bike.addChild(rear,front);
 
     // Tube layering: dark outline, painted mid-tone, then a narrow lit ridge.
     const frame=shape(c=>{
-      const tubes=()=>c.moveTo(0,0).lineTo(12,-19).lineTo(22,0).lineTo(0,0)
-        .moveTo(12,-19).lineTo(34,-19).lineTo(22,0)
-        .moveTo(34,-19).lineTo(42,0)
-        .moveTo(12,-19).lineTo(12.5,-20.8);
-      c.moveTo(0,-1.4).lineTo(22,-3.2).moveTo(0,1.4).lineTo(22,3.2).stroke({width:.55,color:0x3b594c,alpha:.8});
+      const tubes=()=>c.moveTo(0,0).lineTo(8,-18.5).lineTo(14,0).lineTo(0,0)
+        .moveTo(8,-18.5).lineTo(26.8,-19).lineTo(14,0)
+        .moveTo(26.8,-19).lineTo(33,0)
+        .moveTo(8,-18.5).lineTo(7.75,-20.2);
+      c.moveTo(0,-1.2).lineTo(14,-2.6).moveTo(0,1.2).lineTo(14,2.6).stroke({width:.55,color:0x3b594c,alpha:.8});
       tubes().stroke({width:2.2,color:0x173f3a,cap:'round',join:'round'});
       tubes().stroke({width:1.35,color:0x2d5d52,cap:'round',join:'round'});
       tubes().stroke({width:.42,color:0x739381,cap:'round',join:'round',alpha:.55});
-      c.moveTo(5.2,-20.2).quadraticCurveTo(6.8,-22.4,11.4,-22.2).quadraticCurveTo(16.2,-22.1,18.8,-20.8).quadraticCurveTo(18.6,-20.1,17.4,-19.9).quadraticCurveTo(12,-20.3,6.4,-19.6).quadraticCurveTo(5.3,-19.6,5.2,-20.2).closePath().fill(0x163b36);
-      c.moveTo(6.8,-21.4).quadraticCurveTo(9.4,-22,12.2,-21.9).stroke({width:.5,color:0x6e907d,cap:'round',alpha:.65});
-      const bar=()=>c.moveTo(34,-19).lineTo(36,-22.2).quadraticCurveTo(37.8,-23.4,40,-22.5).quadraticCurveTo(42.2,-21.7,43,-20.2);
+      c.moveTo(2.4,-19.9).quadraticCurveTo(3.64,-22.1,7.23,-21.9).quadraticCurveTo(10.98,-21.8,13,-20.5).quadraticCurveTo(12.85,-19.8,11.91,-19.6).quadraticCurveTo(7.7,-20,3.13,-19.3).quadraticCurveTo(2.47,-19.3,2.4,-19.9).closePath().fill(0x163b36);
+      c.moveTo(3.64,-21.1).quadraticCurveTo(5.67,-21.7,7.86,-21.6).stroke({width:.5,color:0x6e907d,cap:'round',alpha:.65});
+      const bar=()=>c.moveTo(26.8,-19).lineTo(28.4,-21.9).quadraticCurveTo(29.6,-23,31.5,-22.3).quadraticCurveTo(32.8,-21.8,33.2,-20.5);
       bar().stroke({width:2,color:0x173f3a,cap:'round',join:'round'});
       bar().stroke({width:1.2,color:0x2d5d52,cap:'round',join:'round'});
-      c.moveTo(38.9,-22.6).lineTo(41.4,-22.1).stroke({width:1.35,color:0x9a8a5f,cap:'round',alpha:.9});
+      c.moveTo(29.1,-22.5).lineTo(31.3,-22.1).stroke({width:1.35,color:0x9a8a5f,cap:'round',alpha:.9});
     });
     bike.addChild(frame);
 
     // Fixed limb geometry; transforms change each frame, never clear/rebuild.
     // Every limb spans x=0..1 so segment() can scale the profile to any link.
-    const farUpper=limbProfile(0x6a8a78,[[0,2.2],[.18,2.35],[.5,2.2],[.8,1.9],[1,1.65]],{cap:.14,highlight:0x7d9c89,shadow:0x567263});
+    const farUpper=limbProfile(0x506f66,[[0,2.2],[.18,2.35],[.5,2.2],[.8,1.9],[1,1.65]],{cap:.14,highlight:0x66857a,shadow:0x3f5d55});
     const farLower=limbProfile(0xd7a373,[[0,1.55],[.22,1.72],[.5,1.58],[.78,1.3],[1,1]],{cap:.11,highlight:0xe3b184,shadow:0xb5835a});
     const farUpperArm=limbProfile(0xb56234,[[0,1.65],[.2,1.75],[.55,1.55],[1,1.25]],{cap:.15,highlight:0xcb7a46,shadow:0x934a25});
     const farForearm=limbProfile(0xd1a074,[[0,1.35],[.25,1.45],[.6,1.2],[1,.95]],{cap:.14,highlight:0xdeb48c,shadow:0xb1845c});
@@ -104,7 +104,7 @@ export async function createAboutScene(host, {Renderer = WebGLRenderer} = {}) {
       c.moveTo(-3.4,.8).bezierCurveTo(-3.6,0,-3.1,-1,-2.1,-1.5).bezierCurveTo(-1,-2.1,.5,-2.1,1.5,-1.5).bezierCurveTo(.4,-1.6,-1.2,-1.5,-2.2,-.7).bezierCurveTo(-2.9,-.2,-3.2,.4,-3.4,.8).closePath().fill({color:0x3f7063,alpha:.75});
       c.moveTo(-2.9,1.9).bezierCurveTo(-1.2,2.5,.8,2.5,2.4,2).bezierCurveTo(3,1.5,3.2,.9,3.1,.4).bezierCurveTo(2.2,1.2,.4,1.7,-1.4,1.7).bezierCurveTo(-2.1,1.7,-2.6,1.75,-2.9,1.9).closePath().fill({color:0x173936,alpha:.6});
     });
-    pelvis.position.set(riderDimensions.hip.x,riderDimensions.hip.y);
+    pelvis.position.set(riderDimensions.hip.x,riderDimensions.hip.y);pelvis.scale.set(.85);
     const torso=shape(c=>{
       c.moveTo(0,-2.2)
         .bezierCurveTo(0,-3.15,.06,-3.7,.18,-3.85)
@@ -164,7 +164,7 @@ export async function createAboutScene(host, {Renderer = WebGLRenderer} = {}) {
       c.circle(-pedalRadius,0,.34).fill(0xd4c9a2).circle(pedalRadius,0,.34).fill(0xd4c9a2);
       c.circle(0,0,2.1).fill(0x163d36).circle(0,0,.8).fill(0xd9bd80);
     });
-    crank.x=22;
+    crank.x=bottomBracket.x;
     const farShoe=shoeShape(),nearShoe=shoeShape();
     bike.addChild(farUpper,farLower,farShoe,farUpperArm,farForearm,farHand,pelvis,torso,upperArm,forearm,hand,neck,head,crank,nearUpper,nearLower,nearShoe);
 

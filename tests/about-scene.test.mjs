@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bikePose,wheelRadius,wheelbase,deck,deckSlope,arcLength,riderPose,riderDimensions,crossingAt,advanceLean,steamAt,pedalRadius,driveRatio,bridgeSpan,steamParcelCount,steamLifetime} from '../public/about-assets/scene-model.mjs';
+import {bikePose,wheelRadius,wheelbase,deck,deckSlope,arcLength,riderPose,riderDimensions,crossingAt,advanceLean,steamAt,pedalRadius,driveRatio,bridgeSpan,steamParcelCount,steamLifetime,bottomBracket} from '../public/about-assets/scene-model.mjs';
 import {initializeAboutMotion} from '../public/about-assets/motion.mjs';
 const close=(a,b,tolerance=1e-6)=>assert.ok(Math.abs(a-b)<tolerance,`${a} != ${b}`);
 test('both wheels contact curved deck with a rigid wheelbase and rolling arc length',()=>{
@@ -15,7 +15,7 @@ test('knees/elbow maintain connected fixed lengths at every crank phase and allo
  const g=riderDimensions;
  for(let i=0;i<=720;i++)for(const lean of [-1.5,0,1.5]){const p=riderPose(i*Math.PI/360,lean);
   for(const [a,b,len] of [[p.hip,p.nearKnee,g.thigh],[p.nearKnee,p.nearFoot,g.shin],[p.hip,p.farKnee,g.thigh],[p.farKnee,p.farFoot,g.shin],[p.shoulder,p.elbow,g.upperArm],[p.elbow,p.hand,g.forearm],[p.shoulder,p.farElbow,g.upperArm],[p.farElbow,p.farHand,g.forearm]])close(Math.hypot(a.x-b.x,a.y-b.y),len);
-  close(Math.hypot(p.nearFoot.x-22,p.nearFoot.y),pedalRadius);close(p.nearFoot.x+p.farFoot.x,44);close(p.nearFoot.y+p.farFoot.y,0);
+  close(Math.hypot(p.nearFoot.x-bottomBracket.x,p.nearFoot.y-bottomBracket.y),pedalRadius);close(p.nearFoot.x+p.farFoot.x,bottomBracket.x*2);close(p.nearFoot.y+p.farFoot.y,bottomBracket.y*2);
  }
 });
 test('rolling phase follows distance, fade prevents visible loop teleport, inertia is stable',()=>{
