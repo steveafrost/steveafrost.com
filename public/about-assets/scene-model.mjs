@@ -39,10 +39,10 @@ export function solveJoint(a, b, upper, lower, side = 1) {
   return {x:a.x+along*dx/d-side*height*dy/d,y:a.y+along*dy/d+side*height*dx/d};
 }
 export function crossingAt(time) {
-  const cycle=time % 19, progress=Math.max(0,Math.min(1,(cycle-3)/11));
+  const cycle=time % 18, progress=Math.max(0,Math.min(1,(cycle-3)/10));
   const pose=bikePose(198+progress*326);
   const distance=arcLength(198,pose.rear.contactX), frontDistance=arcLength(bikePose(198).front.contactX,pose.front.contactX);
-  return { ...pose, progress, visible:cycle>=3&&cycle<=14, alpha:Math.min(1,progress*12,(1-progress)*12), rearWheel:distance/wheelRadius, frontWheel:frontDistance/wheelRadius, crank:distance/(wheelRadius*driveRatio) };
+  return { ...pose, progress, visible:cycle>=3&&cycle<=13, alpha:Math.min(1,progress*12,(1-progress)*12), rearWheel:distance/wheelRadius, frontWheel:frontDistance/wheelRadius, crank:distance/(wheelRadius*driveRatio) };
 }
 // Rider proportions sized to the 68 cm wheels: compact torso, head and limbs.
 // Hip stays over the saddle; hands meet the existing grip line.
