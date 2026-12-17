@@ -68,7 +68,7 @@ test('actual Pixi crank, wheel and connected limb transforms change across visib
  const scene=await createAboutScene({append(){}},{Renderer});scene.draw(9,1/30,{bridge:true,desk:true});
  const bike=stage.children[0],nearShoe=bike.children[19],upper=bike.children[17],crank=bike.children[16];
  const previous={wheel:bike.children[0].rotation,crank:crank.rotation,shoeX:nearShoe.x,shoeY:nearShoe.y,upper:upper.rotation,torso:bike.children[10].rotation,steamY:stage.children[1].children[0].y};
- scene.draw(9.3,1/30,{bridge:true,desk:true});assert.ok(crank.rotation-previous.crank>3);assert.ok(bike.children[0].rotation-previous.wheel>1);
+ scene.draw(9.5,1/30,{bridge:true,desk:true});assert.ok(crank.rotation-previous.crank>2.5);assert.ok(bike.children[0].rotation-previous.wheel>1);
  assert.ok(Math.hypot(nearShoe.x-previous.shoeX,nearShoe.y-previous.shoeY)>10);assert.ok(Math.abs(upper.rotation-previous.upper)>.2);assert.notEqual(bike.children[10].rotation,previous.torso);assert.notEqual(stage.children[1].children[0].y,previous.steamY);scene.destroy();
 });
 test('fade-out stays on the visible almost-level right deck until fully hidden',()=>{

@@ -2,7 +2,7 @@
 export const scenePatch = { x: 170, y: 350, width: 670, height: 320 };
 // Tire outer radius includes the centered stroke. The calibrated cubic follows
 // the visible road all the way across, including its almost level right exit.
-export const wheelRadius = 10.85, wheelbase = 33, pedalRadius = 7.2, driveRatio = .38, bottomBracket = {x: 14, y: 0};
+export const wheelRadius = 10.85, wheelbase = 33, pedalRadius = 7.2, driveRatio = .7, bottomBracket = {x: 14, y: 0};
 export function deck(x) { const u=x-420; return 632.35 + .0002*u*u - .0000006*u*u*u; }
 export function deckSlope(x) { const u=x-420; return .0004*u - .0000018*u*u; }
 export const bridgeSpan = {start:190,end:580};
