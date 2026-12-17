@@ -44,10 +44,14 @@ export function crossingAt(time) {
   const distance=arcLength(198,pose.rear.contactX), frontDistance=arcLength(bikePose(198).front.contactX,pose.front.contactX);
   return { ...pose, progress, visible:cycle>=3&&cycle<=18, alpha:Math.min(1,progress*12,(1-progress)*12), rearWheel:distance/wheelRadius, frontWheel:frontDistance/wheelRadius, crank:distance/(wheelRadius*driveRatio) };
 }
+// Rider proportions sized to the 68 cm wheels: compact torso, head and limbs.
+// Hip stays over the saddle; hands meet the existing grip line.
+export const riderDimensions={hip:{x:14.25,y:-23},torso:{x:10,y:-11.7},hand:{x:39.4,y:-22.4},farHand:{x:38.95,y:-22.05},head:{x:2.7,y:-4.6},thigh:16.8,shin:16.7,upperArm:11,forearm:10.7};
 export function riderPose(crank, lean = 0) {
-  const hip={x:12,y:-23}, shoulder={x:25+lean+.45*Math.cos(crank),y:-40+.65*Math.sin(crank*2)}, hand={x:40,y:-22};
+  const g=riderDimensions,hip={x:g.hip.x,y:g.hip.y};
+  const shoulder={x:hip.x+g.torso.x+lean+.35*Math.cos(crank),y:hip.y+g.torso.y+.45*Math.sin(crank*2)}, hand={x:g.hand.x,y:g.hand.y}, farHand={x:g.farHand.x,y:g.farHand.y};
   const nearFoot={x:22+pedalRadius*Math.cos(crank),y:pedalRadius*Math.sin(crank)}, farFoot={x:22-pedalRadius*Math.cos(crank),y:-pedalRadius*Math.sin(crank)};
-  return {hip,shoulder,hand,nearFoot,farFoot,nearKnee:solveJoint(hip,nearFoot,18,18,-1),farKnee:solveJoint(hip,farFoot,18,18,-1),elbow:solveJoint(shoulder,hand,13,13,1)};
+  return {hip,shoulder,hand,farHand,nearFoot,farFoot,nearKnee:solveJoint(hip,nearFoot,g.thigh,g.shin,-1),farKnee:solveJoint(hip,farFoot,g.thigh,g.shin,-1),elbow:solveJoint(shoulder,hand,g.upperArm,g.forearm,1),farElbow:solveJoint(shoulder,farHand,g.upperArm,g.forearm,1)};
 }
 // Critically damped lean follows changing grade without moving the saddle or
 // detaching hands/feet. Bounded integration is independent of render pacing.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bikePose,wheelRadius,wheelbase,deck,deckSlope,arcLength,riderPose,crossingAt,advanceLean,steamAt,pedalRadius,driveRatio,bridgeSpan,steamParcelCount,steamLifetime} from '../public/about-assets/scene-model.mjs';
+import {bikePose,wheelRadius,wheelbase,deck,deckSlope,arcLength,riderPose,riderDimensions,crossingAt,advanceLean,steamAt,pedalRadius,driveRatio,bridgeSpan,steamParcelCount,steamLifetime} from '../public/about-assets/scene-model.mjs';
 import {initializeAboutMotion} from '../public/about-assets/motion.mjs';
 const close=(a,b,tolerance=1e-6)=>assert.ok(Math.abs(a-b)<tolerance,`${a} != ${b}`);
 test('both wheels contact curved deck with a rigid wheelbase and rolling arc length',()=>{
@@ -12,8 +12,9 @@ test('both wheels contact curved deck with a rigid wheelbase and rolling arc len
  }
 });
 test('knees/elbow maintain connected fixed lengths at every crank phase and allowed lean',()=>{
+ const g=riderDimensions;
  for(let i=0;i<=720;i++)for(const lean of [-1.5,0,1.5]){const p=riderPose(i*Math.PI/360,lean);
-  for(const [a,b,len] of [[p.hip,p.nearKnee,18],[p.nearKnee,p.nearFoot,18],[p.hip,p.farKnee,18],[p.farKnee,p.farFoot,18],[p.shoulder,p.elbow,13],[p.elbow,p.hand,13]])close(Math.hypot(a.x-b.x,a.y-b.y),len);
+  for(const [a,b,len] of [[p.hip,p.nearKnee,g.thigh],[p.nearKnee,p.nearFoot,g.shin],[p.hip,p.farKnee,g.thigh],[p.farKnee,p.farFoot,g.shin],[p.shoulder,p.elbow,g.upperArm],[p.elbow,p.hand,g.forearm],[p.shoulder,p.farElbow,g.upperArm],[p.farElbow,p.farHand,g.forearm]])close(Math.hypot(a.x-b.x,a.y-b.y),len);
   close(Math.hypot(p.nearFoot.x-22,p.nearFoot.y),pedalRadius);close(p.nearFoot.x+p.farFoot.x,44);close(p.nearFoot.y+p.farFoot.y,0);
  }
 });
@@ -50,7 +51,7 @@ test('actual Pixi scene graph has bounded limb geometry and reuses contexts betw
  const {createAboutScene}=await import('../public/about-assets/scene-renderer.mjs');let stage,options,destroyed=false;
  class Renderer{canvas={setAttribute(){},addEventListener(){},remove(){}};async init(o){options=o;}render(o){stage=o.container;}destroy(){destroyed=true;}}
  const scene=await createAboutScene({append(){}},{Renderer});assert.equal(options.width,670);assert.equal(options.height,320);assert.equal(options.powerPreference,'low-power');
- scene.draw(13,1/30,{bridge:true,desk:true});const bike=stage.children[0],contexts=bike.children.map(n=>n.context);const bounds=bike.getLocalBounds();assert.equal(bike.children[6].context.bounds.minX,0);assert.equal(bike.children[6].context.bounds.maxX,1);assert.ok(bounds.maxX-bounds.minX<80&&bounds.maxY-bounds.minY<90);
+ scene.draw(13,1/30,{bridge:true,desk:true});const bike=stage.children[0],contexts=bike.children.map(n=>n.context);const bounds=bike.getLocalBounds();assert.equal(bike.children[9].context.bounds.minX,0);assert.equal(bike.children[9].context.bounds.maxX,1);assert.ok(bounds.maxX-bounds.minX<80&&bounds.maxY-bounds.minY<90);
  for(let t=3.1;t<18;t+=.2){scene.draw(t,1/30,{bridge:true,desk:true});assert.deepEqual(bike.children.map(n=>n.context),contexts);assert.ok(bike.getLocalBounds().maxX-bike.getLocalBounds().minX<80);}
  scene.destroy();assert.equal(destroyed,true);
 });
@@ -65,10 +66,10 @@ test('actual Pixi crank, wheel and connected limb transforms change across visib
  const {createAboutScene}=await import('../public/about-assets/scene-renderer.mjs');let stage;
  class Renderer{canvas={setAttribute(){},addEventListener(){},remove(){}};async init(){}render(o){stage=o.container;}destroy(){}}
  const scene=await createAboutScene({append(){}},{Renderer});scene.draw(9,1/30,{bridge:true,desk:true});
- const bike=stage.children[0],nearShoe=bike.children[13],upper=bike.children[11],crank=bike.children[14];
- const previous={wheel:bike.children[0].rotation,crank:crank.rotation,shoeX:nearShoe.x,shoeY:nearShoe.y,upper:upper.rotation,torso:bike.children[6].rotation,steamY:stage.children[1].children[0].y};
+ const bike=stage.children[0],nearShoe=bike.children[18],upper=bike.children[16],crank=bike.children[15];
+ const previous={wheel:bike.children[0].rotation,crank:crank.rotation,shoeX:nearShoe.x,shoeY:nearShoe.y,upper:upper.rotation,torso:bike.children[9].rotation,steamY:stage.children[1].children[0].y};
  scene.draw(9.8,1/30,{bridge:true,desk:true});assert.ok(crank.rotation-previous.crank>3);assert.ok(bike.children[0].rotation-previous.wheel>1);
- assert.ok(Math.hypot(nearShoe.x-previous.shoeX,nearShoe.y-previous.shoeY)>10);assert.ok(Math.abs(upper.rotation-previous.upper)>.2);assert.notEqual(bike.children[6].rotation,previous.torso);assert.notEqual(stage.children[1].children[0].y,previous.steamY);scene.destroy();
+ assert.ok(Math.hypot(nearShoe.x-previous.shoeX,nearShoe.y-previous.shoeY)>10);assert.ok(Math.abs(upper.rotation-previous.upper)>.2);assert.notEqual(bike.children[9].rotation,previous.torso);assert.notEqual(stage.children[1].children[0].y,previous.steamY);scene.destroy();
 });
 test('fade-out stays on the visible almost-level right deck until fully hidden',()=>{
  // Reference image right-hand road crest, independent of prior parabola.

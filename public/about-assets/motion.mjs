@@ -1,5 +1,5 @@
 // One visibility-gated frame driver for all About effects. No Pixi ticker.
-export function initializeAboutMotion(root, environment = window, loadScene = () => import('./scene-renderer.mjs?v=quick-cyclist-1')) {
+export function initializeAboutMotion(root, environment = window, loadScene = () => import('./scene-renderer.mjs?v=real-rider-1')) {
   if (!root) return () => {};
   const doc=root.ownerDocument,button=root.querySelector('[data-story-pause]'),host=root.querySelector('[data-about-effects]');
   if(!button||!host||typeof environment.IntersectionObserver!=='function')return()=>{};
