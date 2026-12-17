@@ -20,7 +20,7 @@ test('knees/elbow maintain connected fixed lengths at every crank phase and allo
 });
 test('rolling phase follows distance, fade prevents visible loop teleport, inertia is stable',()=>{
  const a=crossingAt(8),b=crossingAt(9);close((b.rearWheel-a.rearWheel)*wheelRadius,arcLength(a.rear.contactX,b.rear.contactX));
- assert.equal(crossingAt(13.001).visible,false);assert.equal(crossingAt(17.999).visible,false);assert.equal(crossingAt(18.001).visible,false);assert.equal(crossingAt(0).visible,false);close(crossingAt(3).alpha,0);close(crossingAt(13).alpha,0);
+ assert.equal(crossingAt(10.001).visible,false);assert.equal(crossingAt(14.999).visible,false);assert.equal(crossingAt(15.001).visible,false);assert.equal(crossingAt(0).visible,false);close(crossingAt(3).alpha,0);close(crossingAt(10).alpha,0);
  const s={value:0,velocity:0};for(let i=0;i<300;i++)advanceLean(s,1,1/30);close(s.value,1,1e-5);assert.ok(Number.isFinite(s.velocity));
  for(let i=0;i<6;i++)for(let t=0;t<30;t+=.1){const p=steamAt(t,i);assert.ok(p.alpha>=0&&p.alpha<=.9&&p.y<=435&&p.y>=400.8&&p.scaleX>=1);}
 });
@@ -52,7 +52,7 @@ test('actual Pixi scene graph has bounded limb geometry and reuses contexts betw
  class Renderer{canvas={setAttribute(){},addEventListener(){},remove(){}};async init(o){options=o;}render(o){stage=o.container;}destroy(){destroyed=true;}}
  const scene=await createAboutScene({append(){}},{Renderer});assert.equal(options.width,670);assert.equal(options.height,320);assert.equal(options.powerPreference,'low-power');
  scene.draw(13,1/30,{bridge:true,desk:true});const bike=stage.children[0],contexts=bike.children.map(n=>n.context);const bounds=bike.getLocalBounds();assert.equal(bike.children[10].context.bounds.minX,0);assert.equal(bike.children[10].context.bounds.maxX,1);assert.ok(bounds.maxX-bounds.minX<80&&bounds.maxY-bounds.minY<90);
- for(let t=3.1;t<13;t+=.2){scene.draw(t,1/30,{bridge:true,desk:true});assert.deepEqual(bike.children.map(n=>n.context),contexts);assert.ok(bike.getLocalBounds().maxX-bike.getLocalBounds().minX<80);}
+ for(let t=3.1;t<10;t+=.2){scene.draw(t,1/30,{bridge:true,desk:true});assert.deepEqual(bike.children.map(n=>n.context),contexts);assert.ok(bike.getLocalBounds().maxX-bike.getLocalBounds().minX<80);}
  scene.destroy();assert.equal(destroyed,true);
 });
 test('preview revision lifts tire contact and gives readable geared cadence and steam',()=>{
@@ -68,18 +68,18 @@ test('actual Pixi crank, wheel and connected limb transforms change across visib
  const scene=await createAboutScene({append(){}},{Renderer});scene.draw(9,1/30,{bridge:true,desk:true});
  const bike=stage.children[0],nearShoe=bike.children[19],upper=bike.children[17],crank=bike.children[16];
  const previous={wheel:bike.children[0].rotation,crank:crank.rotation,shoeX:nearShoe.x,shoeY:nearShoe.y,upper:upper.rotation,torso:bike.children[10].rotation,steamY:stage.children[1].children[0].y};
- scene.draw(9.45,1/30,{bridge:true,desk:true});assert.ok(crank.rotation-previous.crank>3);assert.ok(bike.children[0].rotation-previous.wheel>1);
+ scene.draw(9.3,1/30,{bridge:true,desk:true});assert.ok(crank.rotation-previous.crank>3);assert.ok(bike.children[0].rotation-previous.wheel>1);
  assert.ok(Math.hypot(nearShoe.x-previous.shoeX,nearShoe.y-previous.shoeY)>10);assert.ok(Math.abs(upper.rotation-previous.upper)>.2);assert.notEqual(bike.children[10].rotation,previous.torso);assert.notEqual(stage.children[1].children[0].y,previous.steamY);scene.destroy();
 });
 test('fade-out stays on the visible almost-level right deck until fully hidden',()=>{
  // Reference image right-hand road crest, independent of prior parabola.
  for(const x of [540,550,565,575])assert.ok(deck(x)>634&&deck(x)<636);
  let prior=null;
- for(let time=12.12;time<=13;time+=.005){const p=crossingAt(time);assert.ok(p.rear.contactX>=bridgeSpan.start&&p.front.contactX<=bridgeSpan.end);assert.ok(p.front.contactY<636);
+ for(let time=9.4;time<=10;time+=.005){const p=crossingAt(time);assert.ok(p.rear.contactX>=bridgeSpan.start&&p.front.contactX<=bridgeSpan.end);assert.ok(p.front.contactY<636);
   close(Math.hypot(p.front.x-p.front.contactX,p.front.y-p.front.contactY),wheelRadius);close(Math.hypot(p.rear.x-p.rear.contactX,p.rear.y-p.rear.contactY),wheelRadius);close(Math.hypot(p.front.x-p.rear.x,p.front.y-p.rear.y),wheelbase);
   if(prior){assert.ok(p.alpha<=prior.alpha+.00001);assert.ok(Math.abs(p.front.y-prior.front.y)<.02);}prior=p;
  }
- assert.equal(crossingAt(13.001).visible,false);close(crossingAt(13).alpha,0);assert.throws(()=>bikePose(581),RangeError);
+ assert.equal(crossingAt(10.001).visible,false);close(crossingAt(10).alpha,0);assert.throws(()=>bikePose(581),RangeError);
 });
 test('one pooled steam layer is rendered; reduced-motion restores single static fallback',async()=>{
  const {createAboutScene}=await import('../public/about-assets/scene-renderer.mjs');let stage;
