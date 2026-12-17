@@ -1,5 +1,5 @@
-import{animalPatch,forestEdge,woodlandRoutes,nextRoute}from'./animal-routes.mjs?v=woods-6';
-import{articulationAt}from'./animal-articulation.mjs?v=woods-6';
+import{animalPatch,forestEdge,woodlandRoutes,nextRoute}from'./animal-routes.mjs?v=woods-7';
+import{articulationAt}from'./animal-articulation.mjs?v=woods-7';
 export const species=['deer','fox','rabbit'];
 export const visitsBySpecies={deer:{approach:8,drink:7,depart:6.5,start:[510,500],end:[600,534],bend:[556,523],scale:.7,head:[18,-35,57,31]},fox:{approach:6.2,drink:5.5,depart:4.5,start:[518,506],end:[610,534],bend:[570,514],scale:.65,head:[18,-21,26,22]},rabbit:{approach:7.2,drink:5,depart:6,start:[520,515],end:[617,535],bend:[566,530],scale:.62,head:[12,-20,38,25]}};
 export const drinkMouth={deer:[37,10],fox:[34.4,14],rabbit:[18,9.5]};
@@ -91,8 +91,7 @@ export function poseAt(seconds,animal='deer',route=woodlandRoutes[0]){
 }
 const sprigSpecs={
  'white-flowers':[{x:542,y:501,rx:15,ry:10,seed:1,dir:1,phase:.2},{x:537,y:491,rx:13,ry:9,seed:2,dir:-1,phase:1.7},{x:547,y:512,rx:13,ry:8,seed:3,dir:1,phase:3.1},{x:642,y:502,rx:14,ry:9,seed:10,dir:1,phase:1.2},{x:666,y:493,rx:12,ry:8,seed:11,dir:-1,phase:3.6}],
- 'golden-thicket':[{x:664,y:499,rx:16,ry:10,seed:4,dir:1,phase:.7},{x:657,y:489,rx:13,ry:9,seed:5,dir:-1,phase:2.4},{x:668,y:511,rx:14,ry:8,seed:6,dir:1,phase:4},{x:750,y:502,rx:14,ry:9,seed:12,dir:1,phase:1.5},{x:776,y:493,rx:12,ry:8,seed:13,dir:-1,phase:3.8}],
- 'bridge-side-woods':[{x:747,y:502,rx:16,ry:10,seed:7,dir:1,phase:.4},{x:741,y:492,rx:13,ry:9,seed:8,dir:-1,phase:2.9},{x:750,y:511,rx:14,ry:8,seed:9,dir:1,phase:4.4},{x:774,y:501,rx:13,ry:8,seed:14,dir:1,phase:1.1},{x:805,y:489,rx:11,ry:7,seed:15,dir:-1,phase:3.3}]
+ 'golden-thicket':[{x:664,y:499,rx:16,ry:10,seed:4,dir:1,phase:.7},{x:657,y:489,rx:13,ry:9,seed:5,dir:-1,phase:2.4},{x:668,y:511,rx:14,ry:8,seed:6,dir:1,phase:4},{x:750,y:502,rx:14,ry:9,seed:12,dir:1,phase:1.5},{x:776,y:493,rx:12,ry:8,seed:13,dir:-1,phase:3.8}]
 };
 const NS='http://www.w3.org/2000/svg';
 const svgEl=(tag,attrs={})=>{const node=document.createElementNS(NS,tag);for(const [key,value]of Object.entries(attrs))node.setAttribute(key,value);return node;};
@@ -139,7 +138,7 @@ export function initialize(){
  const templates={},abort=new AbortController();
  const visits=[];let bag=[],previous='',previousRoute='',end=0,active='',activeCover='',foregroundSource='',sprite=null,ready=false,pixi=null,loading=false,failed=false,disposed=false;
  function ensure(time){while(end<time+25){if(!bag.length)bag=shuffledBag(previous,random);const animal=bag.shift(),c=visitsBySpecies[animal],start=end+(end===0?2:2+random()*3);const route=nextRoute(previousRoute,random);previousRoute=route.id;visits.push({animal,route,start,end:start+c.approach+c.drink+c.depart});end=visits.at(-1).end;previous=animal;}while(visits.length>12&&visits[1].end<time-60)visits.shift();}
- async function preparePixi(){if(pixi||loading||failed||disposed||state.reduced||state.visible===false||document.hidden)return;const box=scene.querySelector('.lamp-repairs').getAttribute('viewBox').split(' ').map(Number);if(box[0]>=animalPatch.x+animalPatch.width||box[0]+box[2]<=animalPatch.x)return;loading=true;try{const module=await import('./pixi-animal-layer.mjs?v=woods-6');if(disposed)return;const candidate=await module.createAnimalLayer(scene,layer,templates,visitsBySpecies);if(disposed){candidate.destroy();return;}pixi=candidate;state.visitorRenderer='pixi-webgl';paint(state.time||0);}catch(error){failed=true;state.visitorRenderer='svg-fallback';state.visitorError=String(error.message);}finally{loading=false;}}
+ async function preparePixi(){if(pixi||loading||failed||disposed||state.reduced||state.visible===false||document.hidden)return;const box=scene.querySelector('.lamp-repairs').getAttribute('viewBox').split(' ').map(Number);if(box[0]>=animalPatch.x+animalPatch.width||box[0]+box[2]<=animalPatch.x)return;loading=true;try{const module=await import('./pixi-animal-layer.mjs?v=woods-7');if(disposed)return;const candidate=await module.createAnimalLayer(scene,layer,templates,visitsBySpecies);if(disposed){candidate.destroy();return;}pixi=candidate;state.visitorRenderer='pixi-webgl';paint(state.time||0);}catch(error){failed=true;state.visitorRenderer='svg-fallback';state.visitorError=String(error.message);}finally{loading=false;}}
  function updateEffects(time,pose,route){
   const drinking=pose.phase==='drink'?Math.max(0,Math.min(1,(pose.head-.45)/.45)):0;
   if(drinking<=.001){effects.rippleGroup.style.display='none';}else{
@@ -168,7 +167,7 @@ export function initialize(){
   if(imageSource!==foregroundSource){foreground.setAttribute('href',imageSource);for(const image of effects.sprigImages)image.setAttribute('href',imageSource);foregroundSource=imageSource;}
   ensure(time);let visit=visits.find(v=>time>=v.start&&time<v.end);
   const forced=params.get('visitor');
-  if(species.includes(forced)){const phase=params.get('visitor-phase'),c=visitsBySpecies[forced],at=phase==='entry'?0:phase==='approach'?c.approach*.6:phase==='depart'?c.approach+c.drink+c.depart*.5:c.approach+2;visit={animal:forced,route:woodlandRoutes[Math.max(0,Math.min(2,Number(params.get('visitor-route'))||0))],start:time-at,end:time+30};}
+  if(species.includes(forced)){const phase=params.get('visitor-phase'),c=visitsBySpecies[forced],at=phase==='entry'?0:phase==='approach'?c.approach*.6:phase==='depart'?c.approach+c.drink+c.depart*.5:c.approach+2;visit={animal:forced,route:woodlandRoutes[Math.max(0,Math.min(woodlandRoutes.length-1,Number(params.get('visitor-route'))||0))],start:time-at,end:time+30};}
   if(!visit){layer.style.visibility='hidden';pixi?.hide();effects.rippleGroup.style.display='none';for(const group of Object.values(effects.sprigGroups))group.style.display='none';state.visitor={phase:'gap'};return;}
   if(activeCover!==visit.route.id){boundary.setAttribute('d',visit.route.cover);exitBoundary.setAttribute('d',visit.route.exitCover);activeCover=visit.route.id;}
   layer.style.visibility='visible';
@@ -186,7 +185,7 @@ export function initialize(){
   sprite.querySelector('ellipse').setAttribute('opacity',String(.18/(1+pose.hop*.08)));
   state.visitor=visitorState;
  }
- fetch('/river-assets/bank-visitors.svg?v=woods-6',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Visitor artwork unavailable');return r.text();}).then(text=>{if(disposed)return;const doc=new DOMParser().parseFromString(text,'image/svg+xml');for(const name of species){const template=doc.getElementById(name);templates[name]=template.cloneNode(true);template.id='visitor-template-'+name;template.style.display='none';defs.append(template);}ready=true;paint(state.time||0);}).catch(()=>{if(!disposed){state.visitorFrame=null;layer.remove();}});
+ fetch('/river-assets/bank-visitors.svg?v=woods-7',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Visitor artwork unavailable');return r.text();}).then(text=>{if(disposed)return;const doc=new DOMParser().parseFromString(text,'image/svg+xml');for(const name of species){const template=doc.getElementById(name);templates[name]=template.cloneNode(true);template.id='visitor-template-'+name;template.style.display='none';defs.append(template);}ready=true;paint(state.time||0);}).catch(()=>{if(!disposed){state.visitorFrame=null;layer.remove();}});
  state.visitorFrame=paint;state.visitorRenderer='svg-loading';
  const cleanup=()=>{if(disposed)return;disposed=true;removeEventListener('pagehide',onPageHide);document.removeEventListener('astro:before-swap',cleanup);abort.abort();state.visitorFrame=null;pixi?.destroy();layer.remove();};
  const onPageHide=event=>{if(!event.persisted)cleanup();};addEventListener('pagehide',onPageHide);return cleanup;

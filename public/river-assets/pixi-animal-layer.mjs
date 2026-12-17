@@ -1,5 +1,5 @@
-import{animalPatch}from'./animal-routes.mjs?v=woods-6';
-import{articulationAt}from'./animal-articulation.mjs?v=woods-6';
+import{animalPatch}from'./animal-routes.mjs?v=woods-7';
+import{articulationAt}from'./animal-articulation.mjs?v=woods-7';
 import{WebGLRenderer,Container,Graphics,GraphicsContext}from'./vendor/pixi-8.22.0-animals.mjs';
 export async function createAnimalLayer(scene,overlay,templates,configs){
  const renderer=new WebGLRenderer();let stage=null,disposed=false;const contexts=new Set(),animals={},tinted=[],renderOptions={container:null,clear:true};

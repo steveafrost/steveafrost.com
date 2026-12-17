@@ -111,7 +111,7 @@ test('each animal finishes drinking and walks forward up the bank into the next 
 test('homepage cache keys cover the painted visitors and their effect artwork',()=>{
  const layout=readFileSync(new URL('src/layouts/MainLayout.astro',root),'utf8');
  const module=readFileSync(new URL('public/river-assets/bank-visitors.mjs',root),'utf8');
- assert.match(layout,/bank-visitors\.mjs\?v=woods-6/);
- assert.match(module,/bank-visitors\.svg\?v=woods-6/);
- assert.match(module,/pixi-animal-layer\.mjs\?v=woods-6/);
+ assert.match(layout,/bank-visitors\.mjs\?v=woods-7/);
+ assert.match(module,/bank-visitors\.svg\?v=woods-7/);
+ assert.match(module,/pixi-animal-layer\.mjs\?v=woods-7/);
 });
