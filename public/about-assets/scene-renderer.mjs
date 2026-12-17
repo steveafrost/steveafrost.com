@@ -1,5 +1,5 @@
 import {WebGLRenderer,Container,Graphics,GraphicsContext} from '../river-assets/vendor/pixi-8.22.0-animals.mjs';
-import {scenePatch,crossingAt,riderPose,advanceLean,steamAt,steamCurve,steamParcelCount,pedalRadius,riderDimensions,wheelbase,bottomBracket} from './scene-model.mjs?v=straight-bars-1';
+import {scenePatch,crossingAt,riderPose,advanceLean,steamAt,steamCurve,steamParcelCount,pedalRadius,riderDimensions,wheelbase,bottomBracket} from './scene-model.mjs?v=flat-bar-1';
 
 export async function createAboutScene(host, {Renderer = WebGLRenderer} = {}) {
   const renderer=new Renderer(); let stage=null,disposed=false;
@@ -84,11 +84,22 @@ export async function createAboutScene(host, {Renderer = WebGLRenderer} = {}) {
       tubes().stroke({width:.42,color:0x739381,cap:'round',join:'round',alpha:.55});
       c.moveTo(2.4,-19.9).quadraticCurveTo(3.64,-22.1,7.23,-21.9).quadraticCurveTo(10.98,-21.8,13,-20.5).quadraticCurveTo(12.85,-19.8,11.91,-19.6).quadraticCurveTo(7.7,-20,3.13,-19.3).quadraticCurveTo(2.47,-19.3,2.4,-19.9).closePath().fill(0x163b36);
       c.moveTo(3.64,-21.1).quadraticCurveTo(5.67,-21.7,7.86,-21.6).stroke({width:.5,color:0x6e907d,cap:'round',alpha:.65});
-      const bar=()=>c.moveTo(26.8,-19).lineTo(28.2,-21.8).lineTo(29,-22.15).lineTo(31.1,-22.5);
-      bar().stroke({width:2,color:0x173f3a,cap:'round',join:'round'});
-      bar().stroke({width:1.2,color:0x2d5d52,cap:'round',join:'round'});
-      c.moveTo(29.35,-22.22).lineTo(30.9,-22.46).stroke({width:1.35,color:0x9a8a5f,cap:'round',alpha:.9});
-      c.circle(31.05,-22.49,.55).fill(0x9a8a5f);
+      // Flat bar in side projection: stem and clamp head-on, then the
+      // backswept grip stub and brake lever are the visible projections.
+      c.moveTo(26.8,-19).lineTo(27.8,-21.75).stroke({width:2.2,color:0x173f3a,cap:'round'});
+      c.moveTo(26.85,-19.1).lineTo(27.65,-21.45).stroke({width:.9,color:0x2d5d52,cap:'round'});
+      c.circle(27.85,-21.95,.95).fill(0x173f3a).circle(27.72,-22.03,.42).fill({color:0x739381,alpha:.7});
+      // Foreshortened far grip peeks past the clamp, as on the parked bike.
+      c.moveTo(27.85,-21.95).lineTo(28.95,-22.1).stroke({width:1.55,color:0x173f3a,cap:'round'});
+      c.moveTo(27.92,-21.97).lineTo(28.85,-22.09).stroke({width:.78,color:0x2d5d52,cap:'round'});
+      c.circle(28.98,-22.11,.46).fill(0x6f7f6d);
+      const bar=()=>c.moveTo(27.85,-21.95).lineTo(26.35,-22.52);
+      bar().stroke({width:2,color:0x173f3a,cap:'round'});
+      bar().stroke({width:1.1,color:0x2d5d52,cap:'round'});
+      c.moveTo(27.12,-22.24).lineTo(26.48,-22.47).stroke({width:1.35,color:0x9a8a5f,cap:'round',alpha:.92});
+      c.circle(26.3,-22.54,.55).fill(0x9a8a5f);
+      c.moveTo(27.55,-22.05).lineTo(28.85,-21.18).quadraticCurveTo(29.25,-20.95,29.65,-21.2).stroke({width:.72,color:0x173f3a,cap:'round'});
+      c.moveTo(27.75,-22.02).lineTo(28.75,-21.32).stroke({width:.32,color:0x739381,cap:'round',alpha:.75});
     });
     bike.addChild(frame);
 

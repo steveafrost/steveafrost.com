@@ -46,7 +46,7 @@ export function crossingAt(time) {
 }
 // Rider proportions sized to the 68 cm wheels: compact torso, head and limbs.
 // Hip stays over the saddle; hands meet the existing grip line.
-export const riderDimensions={hip:{x:9.2,y:-21.6},torso:{x:9,y:-12.3},hand:{x:30,y:-22.4},farHand:{x:29.55,y:-22.05},head:{x:2.5,y:-4.5},thigh:15.5,shin:15.3,upperArm:9.5,forearm:9.1};
+export const riderDimensions={hip:{x:9.2,y:-21.6},torso:{x:8,y:-13},hand:{x:26.75,y:-22.45},farHand:{x:26.3,y:-22.1},head:{x:2.5,y:-4.5},thigh:15.5,shin:15.3,upperArm:8.9,forearm:8.5};
 export function riderPose(crank, lean = 0) {
   const g=riderDimensions,hip={x:g.hip.x,y:g.hip.y};
   const shoulder={x:hip.x+g.torso.x+lean+.35*Math.cos(crank),y:hip.y+g.torso.y+.45*Math.sin(crank*2)}, hand={x:g.hand.x,y:g.hand.y}, farHand={x:g.farHand.x,y:g.farHand.y};
